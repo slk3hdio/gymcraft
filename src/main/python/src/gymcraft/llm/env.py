@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Protocol
 
-from gymcraft.config import GymCraftConfig, LLMEnvConfig
 from gymcraft.gym.space.space_spec_pb2 import ProtoComponentSpaceSet
+from gymcraft.llm.config import LLMEnvConfig
 from gymcraft.llm.context import ContextAssembler
 from gymcraft.llm.errors import ActionParseError
 from gymcraft.llm.history import ConversationHistory
@@ -45,13 +45,15 @@ class GymCraftEnvLike(Protocol):
         ...
 
 
+# 同步与异步封装共用解析和上下文状态，不持有底层连接配置。
 class _LLMEnvBase:
     """保存同步/异步 wrapper 共有的配置与回合状态，并执行状态转换。"""
 
+    # 根据动作空间、可选工具和 LLM 配置初始化当前会话。
     def __init__(
         self,
         action_space_spec: ProtoComponentSpaceSet | None,
-        config: GymCraftConfig | LLMEnvConfig | None,
+        config: LLMEnvConfig | None,
         *,
         task: str | None,
         action_parser: ActionParser | None,
@@ -59,12 +61,8 @@ class _LLMEnvBase:
         history: ConversationHistory | None,
     ) -> None:
         """初始化共享工具组件和回合状态，拒绝缺失或空白任务。"""
-        if isinstance(config, GymCraftConfig):
-            llm_config = config.llm
-            resolved_task = task if task is not None else config.task
-        else:
-            llm_config = config or LLMEnvConfig()
-            resolved_task = task
+        llm_config = config or LLMEnvConfig()
+        resolved_task = task if task is not None else llm_config.task
         if resolved_task is None or not resolved_task.strip():
             raise ValueError("task must not be empty")
         self.task = resolved_task
@@ -185,10 +183,11 @@ class _LLMEnvBase:
 class LLMGymCraftEnv(_LLMEnvBase):
     """同步接收模型文本，执行动作并返回下一轮 Chat Completions 上下文。"""
 
+    # 从底层环境读取动作空间，显式任务优先于 LLM 配置中的默认任务。
     def __init__(
         self,
         env: GymCraftEnvLike,
-        config: GymCraftConfig | LLMEnvConfig | None = None,
+        config: LLMEnvConfig | None = None,
         *,
         task: str | None = None,
         action_parser: ActionParser | None = None,

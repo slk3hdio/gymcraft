@@ -20,13 +20,13 @@ from collections.abc import Sequence
 from google.protobuf.message import Message as ProtoMessage
 from jinja2 import Environment
 
-from gymcraft.config import RenderConfig
 from gymcraft.llm.components.base import ObservationComponent
 from gymcraft.llm.components.observations import OBSERVATION_REGISTRY
+from gymcraft.llm.config import RenderConfig
 from gymcraft.llm.parser import ActionParser
 from gymcraft.llm.rendering import create_template_env
-from gymcraft.llm.types import ChatMessage, ConversationTurn, LLMContext, TurnResult
-from gymcraft.types import LAST_ACTIONS_FIELD, Observation
+from gymcraft.llm.types import LAST_ACTIONS_FIELD, ChatMessage, ConversationTurn, LLMContext, TurnResult
+from gymcraft.types import Observation
 
 # 状态位 header 行模板（last_actions 不在渲染字段集时使用）。
 _HEADER_TEMPLATE = "observation/header.j2"

@@ -1,0 +1,38 @@
+# GymCraft Python 端 LLM 示例配置（TOML）。
+# 复制到运行目录并命名为 llm.toml；未传 --llm-config 时 LLM demo 默认读取该文件。
+# 文件不存在时 demo 会自动创建精简模板；命令行显式参数优先于配置文件。
+
+# 默认任务提示词；命令行 --task 可覆盖。
+task = """Gather enough resources to craft an iron pickaxe. Keep yourself alive."""
+
+# LLMGymCraftEnv / LLMEnvConfig 参数。
+history_turns = 500
+default_timeout_seconds = 10.0
+max_timeout_seconds = 60.0
+max_invalid_retries = 2
+
+# 观测文本渲染（RenderConfig）：数值精度与反馈位/状态位字段划分。
+# 注意：TOML 表一旦开始，后续标量都属于该表，因此顶层标量必须写在 [render] 之前。
+[render]
+float_precision = 2
+feedback_fields = ["last_actions", "gymcraft:chat", "gymcraft:health_log"]
+
+# Chat Completions 客户端与请求参数（CompletionsConfig）。
+# 优先级：命令行显式参数 > 本文件 > LLM_BASE_URL/LLM_API_KEY/LLM_MODEL 等环境变量。
+[completions]
+base_url = "https://api.deepseek.com"
+# 建议通过 --api-key 或 LLM_API_KEY 提供，避免把密钥提交到版本库。
+# api_key = "sk-..."
+model = "deepseek-v4-flash"
+max_retries = 3
+retry_delay = 1.0
+
+# 直接透传给 client.chat.completions.create 的参数（model/messages/stream 除外）。
+[completions.params]
+temperature = 0.2
+max_tokens = 4096
+
+# 供应商私有字段，经 SDK 的 extra_body 透传。
+# DeepSeek 常见 reasoning_effort；其他兼容端点可能使用 thinking = { type = "disabled" }。
+[completions.extra_body]
+reasoning_effort = "none"

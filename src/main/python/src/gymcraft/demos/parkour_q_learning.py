@@ -11,7 +11,7 @@ from gymcraft import (
     GymCraftConfig,
     GymCraftEnv,
     ResetConfig,
-    load_config,
+    load_environment_config,
     single_action,
 )
 from gymcraft.gym.action.components import jump_pb2, noop_pb2, set_block_pb2, step_move_pb2
@@ -127,8 +127,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train a mob to parkour upward with blocks")
     parser.add_argument("entity_uuid", nargs="?", help="受控实体 UUID（省略时取配置文件 environment.entity_uuid）")
     parser.add_argument(
-        "--config",
-        help="TOML 配置文件路径（默认 src/main/python/config.toml；示例见 config.example.toml）",
+        "--environment-config",
+        help="环境 TOML 路径（默认当前运行目录下的 environment.toml，不存在时自动创建）",
     )
     parser.add_argument("--address", help="GymCraft gRPC 地址（省略时取配置文件 environment.address）")
     parser.add_argument("--block", default="minecraft:stone")
@@ -142,7 +142,7 @@ def main() -> None:
     parser.add_argument("--log-interval", type=int, default=10)
     args = parser.parse_args()
 
-    base = _load_config(parser, args.config)
+    base = _load_environment_config(parser, args.environment_config)
 
     # 取值优先级：CLI 显式值 > 配置文件 > 内置默认。
     entity_uuid = args.entity_uuid or base.environment.entity_uuid
@@ -176,10 +176,10 @@ def main() -> None:
     train(args)
 
 
-def _load_config(parser: argparse.ArgumentParser, path: str | None) -> GymCraftConfig:
-    """读取 --config；未指定时读取默认 config.toml，读取失败交给 argparse 报错。"""
+def _load_environment_config(parser: argparse.ArgumentParser, path: str | None) -> GymCraftConfig:
+    """读取环境配置，读取或自动创建失败时交给 argparse 报错。"""
     try:
-        return load_config(path)
+        return load_environment_config(path)
     except (OSError, ValueError) as exc:
         parser.error(f"读取配置文件失败: {exc}")
 

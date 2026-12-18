@@ -380,46 +380,50 @@ source = { editable = "." }
 dependencies = [
     { name = "grpcio" },
     { name = "gymnasium" },
-    { name = "jinja2" },
-    { name = "mcrcon" },
-    { name = "mypy" },
-    { name = "openai" },
     { name = "protobuf" },
-    { name = "python-dotenv" },
 ]
 
 [package.optional-dependencies]
+llm = [
+    { name = "jinja2" },
+    { name = "openai" },
+    { name = "python-dotenv" },
+]
 mcp = [
+    { name = "jinja2" },
     { name = "mcp" },
+    { name = "openai" },
+    { name = "python-dotenv" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "grpcio-tools" },
-    { name = "mcp" },
-    { name = "openai" },
+    { name = "gymcraft", extra = ["mcp"] },
+    { name = "mcrcon" },
+    { name = "mypy" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "grpcio", specifier = ">=1.81.1" },
+    { name = "gymcraft", extras = ["llm"], marker = "extra == 'mcp'" },
     { name = "gymnasium", specifier = ">=1.3.0" },
-    { name = "jinja2", specifier = ">=3.1" },
+    { name = "jinja2", marker = "extra == 'llm'", specifier = ">=3.1" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.1.1" },
-    { name = "mcrcon", specifier = ">=0.7.0" },
-    { name = "mypy", specifier = ">=2.1.0" },
-    { name = "openai", specifier = ">=3.3.1" },
+    { name = "openai", marker = "extra == 'llm'", specifier = ">=3.3.1" },
     { name = "protobuf", specifier = ">=6.33.6" },
-    { name = "python-dotenv", specifier = ">=1.2.3" },
+    { name = "python-dotenv", marker = "extra == 'llm'", specifier = ">=1.2.3" },
 ]
-provides-extras = ["mcp"]
+provides-extras = ["llm", "mcp"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "grpcio-tools", specifier = ">=1.81.1" },
-    { name = "mcp", specifier = ">=2.1.1" },
-    { name = "openai", specifier = ">=2.0.0" },
+    { name = "gymcraft", extras = ["mcp"] },
+    { name = "mcrcon", specifier = ">=0.7.0" },
+    { name = "mypy", specifier = ">=2.1.0" },
     { name = "pytest", specifier = ">=9.1.1" },
 ]
 

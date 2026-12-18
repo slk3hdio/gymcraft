@@ -45,8 +45,8 @@ class AsyncGymCraftEnv:
         """解析连接参数并创建异步 channel，但不执行网络连接。
 
         参数:
-            config: 总配置；也兼容旧写法直接传实体 UUID 字符串。
-            entity_uuid: 总配置模式下为实体 UUID 覆盖；字符串模式下第二个位置参数
+            config: 环境配置；也兼容旧写法直接传实体 UUID 字符串。
+            entity_uuid: 环境配置模式下为实体 UUID 覆盖；字符串模式下第二个位置参数
                 按旧签名解释为 address。
             address: 可选 gRPC 地址，优先于配置中的 ``environment.address``。
         """

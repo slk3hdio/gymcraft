@@ -13,7 +13,7 @@ from gymcraft.llm.components.observations import (
     world,
 )
 from gymcraft.llm.components.registry import ObservationRegistry
-from gymcraft.types import LAST_ACTIONS_FIELD
+from gymcraft.llm.types import LAST_ACTIONS_FIELD
 
 OBSERVATION_REGISTRY = ObservationRegistry([
     last_actions.COMPONENT,

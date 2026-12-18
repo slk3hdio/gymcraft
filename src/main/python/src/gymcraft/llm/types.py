@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Literal, TypeAlias, TypedDict
+from typing import Any, Final, Literal, TypeAlias, TypedDict
 
 from google.protobuf.message import Message as ProtoMessage
 
 from gymcraft.types import Observation
 
+
+# header 派生的虚拟观测字段：上批动作的逐条反馈，不属于任何观测组件。
+LAST_ACTIONS_FIELD: Final = "last_actions"
 
 JsonScalar: TypeAlias = str | int | float | bool | None
 JsonValue: TypeAlias = JsonScalar | list["JsonValue"] | dict[str, "JsonValue"]

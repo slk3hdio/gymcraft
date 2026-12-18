@@ -1,0 +1,55 @@
+# GymCraft Python 端环境示例配置（TOML）。
+# 复制到运行目录并命名为 environment.toml；未传 --environment-config 时默认读取该文件。
+# 文件不存在时 demo 会自动创建精简模板；命令行显式参数优先于配置文件。
+
+# GymCraftEnv 的创建参数；entity_uuid 可省略，由命令行位置参数提供。
+[environment]
+address = "localhost:50051"
+# entity_uuid = "00000000-0000-0000-0000-000000000000"
+
+# env.reset 的参数。可选基准 seed 默认不指定，需要复现时取消注释；
+# 并行运行时，各环境实际使用“基准 seed + 环境序号”。
+[reset]
+# seed = 0
+
+# 通用 reset options：原样透传给服务端，服务端为权威校验方。
+[reset.options]
+disable_vanilla_ai = true
+# 每个 step 最多接受的实际 action 数；0 或负数表示不限制。
+max_actions_per_step = 5
+# 服务端决策步数上限（gymcraft:mining 等任务环境使用）；客户端 demo 不再另设步数限制。
+max_steps = 512
+
+# 动作组件参数；组件 ID 可省略 gymcraft: 前缀（服务端自动补全）。
+[reset.options.components.move_to]
+speed = 1.0
+
+[reset.options.components.break_block]
+reach_distance = 4.5
+
+[reset.options.components.set_block]
+reach_distance = 4.5
+
+[reset.options.components.pick_up_item]
+# 任务环境构造时可能把通用默认值覆盖为更大的值；这里显式指定后以本文件为准。
+pickup_reach = 2.0
+speed = 1.0
+
+# 观测组件参数。
+[reset.options.components.nearby_blocks]
+max_blocks = 20
+max_visited = 1024
+
+[reset.options.components.interesting_blocks]
+max_blocks = 8
+max_visited = 1024
+
+[reset.options.components.nearby_items]
+radius = 16
+max_items = 16
+
+[reset.options.components.world]
+structure_chunk_radius = 1
+
+[reset.options.components.health_log]
+max_records = 16

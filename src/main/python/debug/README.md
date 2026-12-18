@@ -51,4 +51,4 @@ uv run python debug/<script>.py --server-properties <服务器>/server.propertie
 与退出清理。新脚本优先继承 `E2ESuite` 并复用这些原语；各脚本场景区域互不重叠
 （20–35 / 40–55 / 200–215 / 0–15 / 98–110），可并行运行。
 
-`llm_mcp_server.py` / `llm_terminal.py` 面向 LLM 手动调试，不参与上述矩阵。
+`uv run gymcraft-mcp` 和 `uv run python debug/llm_terminal.py <entity_uuid>` 用于手动调试，不参与上述矩阵。开发环境通过 `uv sync` 安装全部依赖，单独使用 MCP 服务时可安装 `gymcraft[mcp]`。

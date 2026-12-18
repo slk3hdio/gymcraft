@@ -11,10 +11,8 @@ from unittest.mock import AsyncMock, patch
 
 from openai import APIConnectionError, AsyncOpenAI
 
-from gymcraft import AsyncLLMGymCraftEnv
-from gymcraft.config import GymCraftConfig, LLMEnvConfig
 from gymcraft.gym.observation.observation_pb2 import ProtoObservationHeader
-from gymcraft.llm import async_chat_completion_text
+from gymcraft.llm import AsyncLLMGymCraftEnv, LLMEnvConfig, async_chat_completion_text
 from gymcraft.types import ActionBatch, Observation
 
 
@@ -77,7 +75,7 @@ class AsyncLLMGymCraftEnvTests(unittest.IsolatedAsyncioTestCase):
     async def test_reset_valid_step_and_close(self) -> None:
         """合法回复 await 一次底层 step，并保留动作、奖励和上下文信息。"""
         base = _FakeAsyncEnv()
-        env = AsyncLLMGymCraftEnv(base, GymCraftConfig(task="config task"))
+        env = AsyncLLMGymCraftEnv(base, LLMEnvConfig(task="config task"))
 
         context, reset_info = await env.reset(seed=4, options={"max_steps": 8})
         self.assertEqual("config task", env.task)
@@ -103,6 +101,15 @@ class AsyncLLMGymCraftEnvTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(base.closed)
         with self.assertRaisesRegex(RuntimeError, "reset"):
             await env.step("```gymcraft-action\n/jump\n```")
+
+    # 验证任务来源的优先级，避免重置时重新读取配置覆盖调用方输入。
+    async def test_reset_overrides_constructor_and_config_task(self) -> None:
+        """显式构造参数覆盖配置，reset 传入的新任务进入本轮系统消息。"""
+        env = AsyncLLMGymCraftEnv(_FakeAsyncEnv(), LLMEnvConfig(task="initial"), task="override")
+        self.assertEqual("override", env.task)
+        context, _ = await env.reset(task="explore the cave")
+        self.assertIn("explore the cave", context["messages"][0]["content"])
+        await env.close()
 
     async def test_invalid_responses_do_not_advance(self) -> None:
         """非法回复只更新纠错上下文，超过预算后截断异步回合。"""

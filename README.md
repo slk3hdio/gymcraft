@@ -214,8 +214,11 @@ gymcraft-demo --help
 | `gymcraft-demo iron-mining <entity_uuid>` | `gymcraft:iron_mining` | 从空手完成采集、合成并取得粗铁 |
 | `gymcraft-demo iron-golem-warden <entity_uuid>` | `gymcraft:iron_golem_warden` | Reflexion 多轮规划与铁傀儡战斗任务 |
 
-使用 `gymcraft-demo <demo> --help` 可以查看该 demo 的完整参数。四个 demo 默认读取 `src/main/python/config.toml`（不存在时使用内置默认），也可用 `--config <path>` 指定其他文件：任务提示词、gRPC 地址、reset 参数、LLM wrapper 与 Chat Completions 参数可统一写在 TOML 中（示例模板见 `src/main/python/config.example.toml`），命令行显式参数优先。源码仓库的
-`src/main/python/debug/` 目录还包含移动、攻击、方块和菜单等动作的专项调试脚本。
+基础安装可运行 `parkour`。另外三个演示需要 `pip install "gymcraft[llm]"`，使用 MCP 服务请安装 `gymcraft[mcp]`。通过 `gymcraft-demo <demo> --help` 查看完整参数。
+
+演示默认读取运行目录下的 [environment.toml](src/main/python/environment.example.toml)，LLM 演示还读取 [llm.toml](src/main/python/llm.example.toml)。缺失的文件会自动创建。环境文件保存连接、实体 UUID 和 reset 参数，任务描述 `task` 与模型参数放在 LLM 文件中。旧项目可参阅 [Python 客户端迁移说明](src/main/python/README.md#从旧接口迁移)。
+
+源码仓库的 `src/main/python/debug/` 目录还包含移动、攻击、方块和菜单等动作的专项调试脚本。
 
 ### LLM 演示示例
 
@@ -225,7 +228,7 @@ gymcraft-demo llm-chat <entity_uuid> --task "beat the game" --api-key <api-key> 
 
 demo 不再在客户端按步数截断，episode 由环境返回的 `terminated`/`truncated` 决定；服务端步数上限由 `reset.options.max_steps` 控制。
 
-也可以把任务、地址、reset、LLM wrapper 与 Chat Completions 参数写入 `src/main/python/config.toml`，随后直接运行 demo；实体 UUID 可省略并写在配置文件的 `[environment]` 中。需要多份配置时用 `--config <path>` 指定。
+填写好两份文件后，可以直接运行 `gymcraft-demo llm-chat`。使用 `--environment-config <path>` 和 `--llm-config <path>` 分别指定文件，命令行显式参数优先。
 
 ## 更多文档
 

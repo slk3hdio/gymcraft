@@ -1,6 +1,6 @@
 """把 GymCraft 环境包装成显式交互的 MCP 工具集（连接/复位/执行动作/获取观测）。
 
-与 debug/llm_mcp_server.py 的区别：观测不随动作一起返回，调用方必须通过
+观测不随动作一起返回，调用方必须通过
 gymcraft_get_observation 主动获取；动作执行结果只返回批次摘要与逐项动作反馈。
 
 mcp 是可选依赖（pip 安装时使用 ``gymcraft[mcp]`` extra）；本模块仅在启动
@@ -17,12 +17,12 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from gymcraft import GymCraftEnv, list_environments
-from gymcraft.config import RenderConfig
 from gymcraft.llm import (
     LAST_ACTIONS_FIELD,
     ActionParseError,
     ActionParser,
     ContextAssembler,
+    RenderConfig,
     TurnResult,
     encode_action_batch,
     wrap_commands,

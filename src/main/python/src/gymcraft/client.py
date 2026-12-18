@@ -40,7 +40,7 @@ def _resolve_connection(
     """解析同步与异步客户端共用的实体 UUID 和 gRPC 地址。
 
     参数:
-        config: 总配置，或旧签名中的实体 UUID 字符串。
+        config: 环境配置，或旧签名中的实体 UUID 字符串。
         entity_uuid: 配置模式下的 UUID 覆盖，或旧签名中的第二个位置地址。
         address: 显式 gRPC 地址。
     返回:
@@ -81,8 +81,8 @@ class GymCraftEnv(gym.Env[Any, Any]):
         """连接配置指定的实体环境。
 
         参数:
-            config: 总配置；也兼容旧写法直接传实体 UUID 字符串。
-            entity_uuid: 总配置模式下为实体 UUID 覆盖；字符串模式下第二个位置参数
+            config: 环境配置；也兼容旧写法直接传实体 UUID 字符串。
+            entity_uuid: 环境配置模式下为实体 UUID 覆盖；字符串模式下第二个位置参数
                 按旧签名解释为 address。
             address: 可选 gRPC 地址，优先于配置中的 ``environment.address``。
         抛出:

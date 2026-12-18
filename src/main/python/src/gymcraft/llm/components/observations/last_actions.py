@@ -8,7 +8,7 @@ from google.protobuf.message import Message as ProtoMessage
 
 from gymcraft.gym.observation.observation_pb2 import ProtoObservationHeader
 from gymcraft.llm.components.base import ObservationComponent
-from gymcraft.types import LAST_ACTIONS_FIELD
+from gymcraft.llm.types import LAST_ACTIONS_FIELD
 
 
 def _prepare(message: ProtoMessage) -> dict[str, Any]:

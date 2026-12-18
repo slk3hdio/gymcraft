@@ -6,3 +6,5 @@ build/
 .mypy_cache/
 .venv/
 config.toml
+environment.toml
+llm.toml

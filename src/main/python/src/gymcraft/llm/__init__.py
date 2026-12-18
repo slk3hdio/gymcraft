@@ -5,10 +5,19 @@
 一个 Jinja 模板）并登记进对应注册表。
 """
 
-from gymcraft.config import CompletionsConfig, LLMEnvConfig, RenderConfig
-from gymcraft.llm.async_env import AsyncLLMGymCraftEnv
+# 两个入口分别依赖模板引擎和模型 SDK。仅为缺少可选包的情况补充安装提示。
+try:
+    from gymcraft.llm.async_env import AsyncLLMGymCraftEnv
+    from gymcraft.llm.completions import async_chat_completion_text, chat_completion_text
+except ModuleNotFoundError as exc:
+    if exc.name not in {"jinja2", "openai"}:
+        raise
+    raise ModuleNotFoundError(
+        f'缺少依赖 {exc.name}，请执行 pip install "gymcraft[llm]"', name=exc.name
+    ) from exc
+
 from gymcraft.llm.blocks import wrap_commands
-from gymcraft.llm.completions import async_chat_completion_text, chat_completion_text
+from gymcraft.llm.config import CompletionsConfig, LLMEnvConfig, RenderConfig, load_llm_config
 from gymcraft.llm.components.actions import ACTION_REGISTRY
 from gymcraft.llm.components.observations import LAST_ACTIONS_FIELD, OBSERVATION_REGISTRY
 from gymcraft.llm.context import ContextAssembler, render_chat_transcript
@@ -49,6 +58,7 @@ __all__ = [
     "async_chat_completion_text",
     "chat_completion_text",
     "encode_action_batch",
+    "load_llm_config",
     "render_chat_transcript",
     "wrap_commands",
 ]

@@ -1,16 +1,13 @@
+"""GymCraft 同步与异步环境客户端的公共接口。"""
+
 from gymcraft.async_client import AsyncGymCraftEnv, async_list_environments
 from gymcraft.client import GymCraftEnv, list_environments, make_action, make_step_request, single_action, unpack_observation
 from gymcraft.config import (
-    CompletionsConfig,
     EnvironmentConfig,
     GymCraftConfig,
-    LLMEnvConfig,
-    RenderConfig,
     ResetConfig,
-    load_config,
+    load_environment_config,
 )
-from gymcraft.llm import AsyncLLMGymCraftEnv, LLMGymCraftEnv
-
 from gymcraft.types import Action, ActionBatch, Observation
 
 __all__ = [
@@ -18,18 +15,13 @@ __all__ = [
     "ActionBatch",
     "Observation",
     "AsyncGymCraftEnv",
-    "AsyncLLMGymCraftEnv",
-    "CompletionsConfig",
     "EnvironmentConfig",
     "GymCraftConfig",
     "GymCraftEnv",
-    "LLMEnvConfig",
-    "LLMGymCraftEnv",
-    "RenderConfig",
     "ResetConfig",
     "async_list_environments",
     "list_environments",
-    "load_config",
+    "load_environment_config",
     "make_action",
     "make_step_request",
     "single_action",

@@ -6,8 +6,8 @@ from collections.abc import Mapping
 from types import TracebackType
 from typing import Any, Protocol, Self
 
-from gymcraft.config import GymCraftConfig, LLMEnvConfig
 from gymcraft.gym.space.space_spec_pb2 import ProtoComponentSpaceSet
+from gymcraft.llm.config import LLMEnvConfig
 from gymcraft.llm.context import ContextAssembler
 from gymcraft.llm.env import _LLMEnvBase
 from gymcraft.llm.errors import ActionParseError
@@ -52,10 +52,11 @@ class AsyncLLMGymCraftEnv(_LLMEnvBase):
     I/O 与 close 改为 await。实例支持异步上下文管理。
     """
 
+    # 从底层环境读取动作空间，显式任务优先于 LLM 配置中的默认任务。
     def __init__(
         self,
         env: AsyncGymCraftEnvLike,
-        config: GymCraftConfig | LLMEnvConfig | None = None,
+        config: LLMEnvConfig | None = None,
         *,
         task: str | None = None,
         action_parser: ActionParser | None = None,

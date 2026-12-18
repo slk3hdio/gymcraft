@@ -36,5 +36,25 @@ class DemoCliTests(unittest.TestCase):
         )
 
 
+    # 两个入口都在加载可选模块前捕获依赖缺失，给出与命令对应的安装方式。
+    def test_missing_optional_dependencies_report_install_command(self) -> None:
+        """缺少模型 SDK 时，分别引导安装对应的扩展。"""
+        error = ModuleNotFoundError(name="openai")
+        with patch.object(cli.importlib, "import_module", side_effect=error):
+            with patch.object(sys, "argv", ["gymcraft-demo", "llm-chat"]):
+                with self.assertRaisesRegex(SystemExit, r"gymcraft\[llm\]"):
+                    cli.main()
+            with self.assertRaisesRegex(SystemExit, r"gymcraft\[mcp\]"):
+                cli.mcp_main()
+
+    # 内部模块拼写或打包错误应保留原异常。
+    def test_unrelated_import_errors_propagate(self) -> None:
+        """不能把未知模块错误误报为缺少可选依赖。"""
+        error = ModuleNotFoundError(name="gymcraft.llm.internal")
+        with patch.object(cli.importlib, "import_module", side_effect=error):
+            with self.assertRaises(ModuleNotFoundError):
+                cli.mcp_main()
+
+
 if __name__ == "__main__":
     unittest.main()

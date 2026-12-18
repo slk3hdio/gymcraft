@@ -2,7 +2,15 @@
 
 Python 包仅使用 GymCraft 版本号（如 `gymcraft==1.3.0`），不带 Minecraft 版本后缀，默认兼容同一 GymCraft 版本的所有 MC 适配版本。GitHub Release 与模组附件使用 `<GymCraft版本>+mc<MC版本>` 命名；同一个 Python 版本只向 PyPI 发布一次。
 
-Install dependencies:
+## 安装
+
+| 命令 | 功能 |
+|---|---|
+| `pip install gymcraft` | 同步和异步客户端、协议类型、跑酷演示 |
+| `pip install "gymcraft[llm]"` | 增加 LLM 环境、动作 DSL、模板渲染、Chat Completions 和三个 LLM 演示 |
+| `pip install "gymcraft[mcp]"` | 包含完整 LLM 功能，提供 `gymcraft-mcp` 环境交互服务 |
+
+从源码开发时，`uv sync` 默认安装测试、类型检查、RCON 调试工具和全部扩展。
 
 ```powershell
 cd src\main\python
@@ -132,8 +140,8 @@ env.close()
 import asyncio
 
 from openai import AsyncOpenAI
-from gymcraft import AsyncGymCraftEnv, AsyncLLMGymCraftEnv
-from gymcraft.llm import async_chat_completion_text
+from gymcraft import AsyncGymCraftEnv
+from gymcraft.llm import AsyncLLMGymCraftEnv, async_chat_completion_text
 
 
 async def main() -> None:
@@ -169,11 +177,17 @@ uv run python debug/interesting_blocks_debug.py <entity_uuid> --add minecraft:di
 
 ## 配置文件（TOML）
 
-`gymcraft` 支持可选的 TOML 配置文件，一次声明任务提示词、gRPC 连接、reset 参数、LLM wrapper 配置与 Chat Completions 参数。不传 `--config` 时默认读取源码仓库的 `src/main/python/config.toml`；该文件不存在则使用内置默认。可复制 `config.example.toml` 为同目录的 `config.toml` 后按需修改。
+`load_environment_config()` 读取运行目录中的 `environment.toml`，包含 gRPC 连接和 reset 参数。`gymcraft.llm.load_llm_config()` 单独读取 `llm.toml`，包含任务、历史、渲染和模型参数。每个函数只为自己读取的文件创建缺失模板。演示命令支持 `--environment-config` 和 `--llm-config` 指定路径，跑酷只使用前者。
+
+### 从旧接口迁移
+
+1. 将 `LLMGymCraftEnv`、`AsyncLLMGymCraftEnv`、`LLMEnvConfig`、`RenderConfig`、`CompletionsConfig` 和 `load_llm_config` 的导入改为 `from gymcraft.llm import ...`。`LAST_ACTIONS_FIELD` 也由该子包导出。
+2. 用两个独立的加载函数替换 `load_configs()`。`GymCraftConfig` 仅保留 `environment` 和 `reset`，原来的 `config.llm` 改用独立的 `LLMEnvConfig`。
+3. 把 `task` 移到 `llm.toml` 的第一个表之前。`environment.toml` 中保留 `task` 会触发未知键错误。使用单文件 `config.toml` 的项目还需拆出 `[llm]` 中的字段，移除 `llm.` 表名前缀，并用两个路径参数替代 `--config`。
+
+### 环境配置示例
 
 ```toml
-task = """Gather enough resources to craft an iron pickaxe. Keep yourself alive."""
-
 [environment]
 address = "localhost:50051"
 # entity_uuid = "..."          # 也可由命令行位置参数提供
@@ -191,56 +205,67 @@ speed = 1.0
 
 [reset.options.components.nearby_blocks]
 max_blocks = 20
+```
 
-[llm]                           # → LLMEnvConfig
+### LLM 配置示例
+
+```toml
+task = """Gather enough resources to craft an iron pickaxe. Keep yourself alive."""
 history_turns = 500
 default_timeout_seconds = 10.0
 max_timeout_seconds = 60.0
 max_invalid_retries = 2
 
-[llm.render]                    # → RenderConfig
+[render]                        # → RenderConfig
 float_precision = 2
 feedback_fields = ["last_actions", "gymcraft:chat", "gymcraft:health_log"]
 
-[llm.completions]               # → CompletionsConfig
+[completions]                   # → CompletionsConfig
 base_url = "https://api.deepseek.com"
 # api_key = "sk-..."            # 建议改用 --api-key 或 LLM_API_KEY
 model = "deepseek-v4-flash"
 max_retries = 3
 retry_delay = 1.0
 
-[llm.completions.params]        # 直接透传给 chat.completions.create
+[completions.params]            # 直接透传给 chat.completions.create
 temperature = 0.2
 max_tokens = 4096
 
-[llm.completions.extra_body]    # 供应商私有字段，经 SDK extra_body 透传
+[completions.extra_body]        # 供应商私有字段，经 SDK extra_body 透传
 reasoning_effort = "none"
 ```
 
-加载并连接：
+### 分别加载并连接
+
+使用示例前请填写 `environment.entity_uuid`。普通客户端只需调用 `load_environment_config()` 并创建 `GymCraftEnv`。
 
 ```python
-from gymcraft import GymCraftConfig, GymCraftEnv, LLMGymCraftEnv
+from gymcraft import GymCraftEnv, load_environment_config
+from gymcraft.llm import LLMGymCraftEnv, load_llm_config
 
-config = GymCraftConfig.load("config.toml")
-base_env = GymCraftEnv(config)            # entity_uuid 取配置或显式传入
-env = LLMGymCraftEnv(base_env, config)    # task 取配置或显式传入
-context, info = env.reset(seed=config.reset.seed, options=config.reset_options())
+env_config = load_environment_config()
+llm_config = load_llm_config()
+base_env = GymCraftEnv(env_config)
+try:
+    env = LLMGymCraftEnv(base_env, llm_config)
+    context, info = env.reset(seed=env_config.reset.seed, options=env_config.reset_options())
+finally:
+    base_env.close()
 ```
 
-- 取值优先级：CLI 显式值 > `--config` > 默认 `src/main/python/config.toml` > 环境变量/内置默认；默认文件不存在时静默使用内置默认，显式路径不存在则报错。`reset.options` 原样透传给服务端（服务端为权威校验方）。
-- `GymCraftEnv` 与 `LLMGymCraftEnv` 的构造函数直接接收 `GymCraftConfig`，配置模块本身不创建环境或客户端。
+- 演示命令优先使用显式参数，其次使用选定的配置文件，最后使用环境变量或内置默认值。指定文件路径后，默认路径的文件不参与合并。`reset.options` 原样透传给服务端校验。
+- 同步与异步 wrapper 的 `task=` 参数优先于 `LLMEnvConfig.task`。调用 `reset(task=...)` 可更新任务。
 - `components` 的组件 ID 可省略 `gymcraft:` 前缀；带冒号的键在 TOML 中写成 `[reset.options.components."gymcraft:move_to"]`。
-- `[llm]` / `[llm.render]` / `[llm.completions]` 直接映射 `LLMEnvConfig` / `RenderConfig` / `CompletionsConfig`；未知键、类型错误、非法字段名在加载期抛 `ValueError`。
+- `llm.toml` 的顶层标量与 `[render]` / `[completions]` 直接映射 `LLMEnvConfig` / `RenderConfig` / `CompletionsConfig`；未知键、类型错误、非法字段名在加载期抛 `ValueError`。
 - `completions.params` 可写任意 `chat.completions.create` 参数（`model`/`messages`/`stream`/`extra_body` 由框架管理，不可出现在这里）；`completions.extra_body` 用于 `reasoning_effort` 等供应商私有字段。
-- 显式传入的文件不存在抛 `FileNotFoundError`；默认 `config.toml` 不存在则使用内置默认。TOML 语法错误转 `ValueError`；`reset.options` 与 `completions.params`/`extra_body` 中的值必须可被 protobuf Struct 表示（不接受 TOML 日期/时间类型）。
+- 高层加载函数会为缺失文件创建模板；直接调用 `GymCraftConfig.load` 或 `LLMEnvConfig.load` 读取缺失文件仍抛 `FileNotFoundError`。TOML 语法错误转 `ValueError`；`reset.options` 与 `completions.params`/`extra_body` 中的值必须可被 protobuf Struct 表示（不接受 TOML 日期/时间类型）。
 
 ## Chat Completions 闭环 Demo
 
 从 PyPI 安装客户端后，demo 可通过统一命令直接运行：
 
 ```powershell
-pip install gymcraft
+pip install "gymcraft[llm]"
 ```
 
 运行 demo；`base_url`、API key 和模型均可替换为任意兼容服务提供的值：
@@ -255,13 +280,13 @@ gymcraft-demo llm-chat `
   --task "找到最近的箱子并查看其中的物品"
 ```
 
-也可以把任务、地址、reset 参数、LLM wrapper 与 Chat Completions 参数写入 `src/main/python/config.toml` 后直接运行（实体 UUID 也可写在配置里）：
+也可以把地址与 reset 参数写入 `environment.toml`，把任务、LLM wrapper 与 Chat Completions 参数写入 `llm.toml` 后直接运行（实体 UUID 也可写在环境配置里）：
 
 ```powershell
 gymcraft-demo llm-chat
 
 # 或指定其他配置文件
-gymcraft-demo llm-chat --config path/to/config.toml
+gymcraft-demo llm-chat --environment-config path/to/environment.toml --llm-config path/to/llm.toml
 ```
 
 demo 使用通用的 `client.chat.completions.create(model=..., messages=...)` 接口，不启用 Responses API、厂商工具调用或服务端会话存储。
@@ -271,7 +296,8 @@ demo 使用通用的 `client.chat.completions.create(model=..., messages=...)` �
 ```powershell
 gymcraft-demo iron-mining `
   <entity_uuid> `
-  --config config.toml `
+  --environment-config environment.toml `
+  --llm-config llm.toml `
   --trace traces/iron-mining.jsonl
 ```
 
