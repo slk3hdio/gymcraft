@@ -26,10 +26,12 @@ class RespawnTests(unittest.TestCase):
                 ActionParser().parse(f"```gymcraft-action\n/respawn {suffix}\n```")
 
     def test_command_reference(self) -> None:
-        """命令速查表包含 respawn 用法与配置说明。"""
-        reference = ActionParser().command_reference()
-        self.assertIn("/respawn", reference)
-        self.assertIn("keep_inventory", reference)
+        """速查表只列出一次无参数的复活命令，帮助文案不展开重置配置。"""
+        lines = ActionParser().command_reference().splitlines()
+        entries = [line for line in lines if line.startswith("/respawn ")]
+        self.assertEqual(1, len(entries))
+        self.assertRegex(entries[0], r"^/respawn \(revive after death\b.*\)$")
+        self.assertNotIn("keep_inventory", entries[0])
 
 
 if __name__ == "__main__":
