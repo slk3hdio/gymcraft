@@ -100,13 +100,15 @@ public final class MiningEnv extends AbstractMcEnv {
             List.of(
                 ActionComponents.NOOP.get(),
                 ActionComponents.MOVE_TO.get(),
+                ActionComponents.SWIM_TO.get(),
                 ActionComponents.BREAK_BLOCK.get(),
                 ActionComponents.SET_BLOCK.get(),
                 ActionComponents.OPEN_MENU.get(),
                 ActionComponents.CLOSE_MENU.get(),
                 ActionComponents.MOVE_MENU_ITEM.get(),
                 ActionComponents.PICK_UP_ITEM.get(),
-                ActionComponents.UPDATE_INTERESTING_BLOCKS.get()
+                ActionComponents.UPDATE_INTERESTING_BLOCKS.get(),
+                ActionComponents.LOOK_AT.get()
             ),
             List.of(
                 ObservationCreators.SELF.get(),
@@ -114,8 +116,7 @@ public final class MiningEnv extends AbstractMcEnv {
                 ObservationCreators.INTERESTING_BLOCKS.get(),
                 ObservationCreators.NEARBY_ITEMS.get(),
                 ObservationCreators.HEALTH_LOG.get(),
-                ObservationCreators.MENU.get(),
-                ObservationCreators.WORLD.get()
+                ObservationCreators.MENU.get()
             ),
             // 构造期为无原生容器的 agent 创建 27 格专属背包（进基线快照）
             AgentInventoryLayout::ensureBackpack,

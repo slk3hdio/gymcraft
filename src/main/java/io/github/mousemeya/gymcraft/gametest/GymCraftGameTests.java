@@ -99,6 +99,7 @@ public final class GymCraftGameTests {
         TEST_FUNCTIONS.register("iron_mining_progression", () -> IronMiningEnvGameTests::completeToolProgression);
         TEST_FUNCTIONS.register("iron_golem_warden_reset_restore", () -> IronGolemWardenEnvGameTests::resetMaterializesScenario);
         TEST_FUNCTIONS.register("iron_golem_warden_victory", () -> IronGolemWardenEnvGameTests::golemSpawnHealAndVictory);
+        TEST_FUNCTIONS.register("mining_component_spaces", () -> MiningEnvGameTests::componentSpaces);
         TEST_FUNCTIONS.register("mining_milestone_rewards", () -> MiningEnvGameTests::milestoneRewards);
         TEST_FUNCTIONS.register("mining_max_steps_truncation", () -> MiningEnvGameTests::maxStepsTruncation);
 
