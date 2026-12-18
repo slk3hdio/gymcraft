@@ -4,7 +4,6 @@ import unittest
 
 from gymcraft.gym.action.components.respawn_pb2 import ProtoRespawn
 from gymcraft.llm import ActionParser, ActionParseError, encode_action_batch
-from gymcraft.types import ACTION_RESPAWN
 
 
 class RespawnTests(unittest.TestCase):
@@ -14,8 +13,8 @@ class RespawnTests(unittest.TestCase):
         """/respawn 无参数，编码为空消息负载。"""
         batch = ActionParser().parse("```gymcraft-action\n/respawn\n```").batch
         encoded = encode_action_batch(batch)
-        self.assertEqual(ACTION_RESPAWN, encoded["actions"][0]["component_id"])
-        payload = encoded["actions"][0]["payload"]
+        self.assertEqual("respawn", encoded["actions"][0].WhichOneof("kind"))
+        payload = encoded["actions"][0].respawn
         decoded = ProtoRespawn.FromString(payload.SerializeToString())
         self.assertEqual(ProtoRespawn(), decoded)
 

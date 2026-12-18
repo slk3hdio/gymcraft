@@ -65,5 +65,4 @@ COMPONENT = ObservationComponent(
     component_id=OBS_MENU,
     template="observation/menu.j2",
     prepare=_prepare,
-    payload_type=ProtoMenuObservation,
 )

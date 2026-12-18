@@ -7,9 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -96,38 +93,30 @@ public final class EntityNameGameTests {
      */
     private static StepResponse step(AbstractMcEnv env) {
         return env.step(List.of(ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:noop")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+            .setNoop(ProtoNoop.getDefaultInstance())
             .build()), 0.0F);
     }
 
     /**
-     * 从 step 响应解包 self 观测组件。
+     * 从 step 响应读取 self 观测组件。
      *
      * @param response step 响应
      * @return 自身状态观测
      */
     private static ProtoSelfState unpackSelf(StepResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow("gymcraft:self").unpack(ProtoSelfState.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack self observation", error);
-        }
+        if (!response.getObservation().hasSelf()) throw new AssertionError("Missing Self observation");
+        return response.getObservation().getSelf();
     }
 
     /**
-     * 从 step 响应解包 nearby_entities 观测组件。
+     * 从 step 响应读取 nearby_entities 观测组件。
      *
      * @param response step 响应
      * @return 附近实体观测
      */
     private static ProtoNearbyEntities unpackNearby(StepResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow("gymcraft:nearby_entities")
-                .unpack(ProtoNearbyEntities.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack nearby entities observation", error);
-        }
+        if (!response.getObservation().hasNearbyEntities()) throw new AssertionError("Missing NearbyEntities observation");
+        return response.getObservation().getNearbyEntities();
     }
 
     /**

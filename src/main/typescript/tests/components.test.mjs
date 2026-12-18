@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { actions } from "../dist/index.js";
 import { unpackObservation } from "../dist/observations.js";
-import { ProtoObservationHeader } from "../dist/generated/gymcraft/gym/observation/observation.js";
+import { ProtoMcAction } from "../dist/generated/gymcraft/gym/action/action.js";
+import { ProtoMcObservation, ProtoObservationHeader } from "../dist/generated/gymcraft/gym/observation/observation.js";
 
 const block = { x: -2, y: 64, z: 8 };
 const entity = { entityId: 13 };
@@ -41,17 +42,17 @@ const cases = [
   ["respawn", "respawn"],
 ];
 
-/** 验证全部工厂发出的 Any 类型、注册 ID 和反序列化结果。 */
+/** 验证全部工厂发出的 动作分支 和反序列化结果。 */
 test("21 个动作及所有 oneof 分支", async () => {
   assert.equal(new Set(cases.map(row => row[0])).size, 21);
   assert.deepEqual(new Set(Object.keys(actions)), new Set(cases.map(row => row[1])));
   for (const [id, method, input, expected = input] of cases) {
     const module = await import(`../dist/generated/gymcraft/gym/action/components/${id}.js`);
     const codec = module["Proto" + method[0].toUpperCase() + method.slice(1)];
-    const { componentId, payload } = actions[method](input);
-    assert.equal(componentId, "gymcraft:" + id);
-    assert.equal(payload.typeUrl, "type.googleapis.com/" + codec.$type);
-    assert.deepEqual(codec.decode(payload.value), codec.create(expected), id);
+    const wire = ProtoMcAction.encode(actions[method](input)).finish();
+    const { kind } = ProtoMcAction.decode(wire);
+    assert.equal(kind.$case, method);
+    assert.deepEqual(kind[method], codec.create(expected), id);
   }
 });
 
@@ -77,25 +78,20 @@ const observations = [
 
 /** 同时解包全部组件，保留大整数和新增的实体名字段。 */
 test("9 个观测组件完整往返", async () => {
-  const components = {};
   const expected = { header };
   for (const [id, key, name, input] of observations) {
     const module = await import(`../dist/generated/gymcraft/gym/observation/components/${id}.js`);
     const codec = module[name];
     expected[key] = codec.create(input);
-    components["gymcraft:" + id] = {
-      typeUrl: "type.googleapis.com/" + codec.$type,
-      value: codec.encode(expected[key]).finish(),
-    };
   }
-  assert.deepEqual(unpackObservation({ header, components }), expected);
+  const wire = ProtoMcObservation.encode(expected).finish();
+  assert.deepEqual(unpackObservation(ProtoMcObservation.decode(wire)), expected);
 });
 
-/** 未挂载的组件保持缺席，拒绝缺失头部、未知组件和类型错配。 */
+/** 验证空消息与缺席组件的区别，拒绝缺失的观测头。 */
 test("观测缺席与协议错误", () => {
-  const wrong = { typeUrl: "type.googleapis.com/gymcraft.gym.observation.ProtoWorldState", value: new Uint8Array() };
-  assert.deepEqual(unpackObservation({ header, components: {} }), { header });
-  assert.throws(() => unpackObservation({ components: {} }), /观测头/);
-  assert.throws(() => unpackObservation({ header, components: { unknown: wrong } }), /未识别/);
-  assert.throws(() => unpackObservation({ header, components: { "gymcraft:self": wrong } }), /类型不匹配/);
+  const raw = ProtoMcObservation.create({ header, chat: {} });
+  const wire = ProtoMcObservation.encode(raw).finish();
+  assert.deepEqual(unpackObservation(ProtoMcObservation.decode(wire)), { header, chat: { messages: [] } });
+  assert.throws(() => unpackObservation({}), /观测头/);
 });

@@ -5,9 +5,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -106,16 +103,13 @@ public final class RespawnGameTests {
                         "respawn unregistered the environment");
                     assertTrue(helper, respawned.hasData(ModAttachments.AGENT_BACKPACK),
                         "backpack attachment must survive respawn via NBT round-trip");
-                    ProtoSelfState self = step.getObservation().getComponentsMap()
-                        .get("gymcraft:self").unpack(ProtoSelfState.class);
+                    ProtoSelfState self = step.getObservation().getSelf();
                     assertTrue(helper, self.getAlive(), "self observation must report the respawned agent alive");
                     assertEquals(helper, 20.0, (double) self.getHealth(), "self observation health after respawn");
                     // 复活后仍无掉落物（被取消而非事后清理）
                     assertEquals(helper, 0, countDroppedItems(helper, baseline, Items.DIAMOND),
                         "no diamond drops may appear for keep_inventory=true respawn");
                     helper.succeed();
-                } catch (InvalidProtocolBufferException error) {
-                    throw new IllegalStateException("Cannot unpack self observation", error);
                 } finally {
                     EnvManager.close(agentUuid);
                 }
@@ -387,16 +381,14 @@ public final class RespawnGameTests {
     /** @return 仅包含 respawn 组件的动作。 */
     private static ProtoMcAction respawnAction() {
         return ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:respawn")
-            .setPayload(Any.pack(ProtoRespawn.getDefaultInstance()))
+            .setRespawn(ProtoRespawn.getDefaultInstance())
             .build();
     }
 
     /** @return 仅包含 noop 组件的动作。 */
     private static ProtoMcAction noopAction() {
         return ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:noop")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+            .setNoop(ProtoNoop.getDefaultInstance())
             .build();
     }
 

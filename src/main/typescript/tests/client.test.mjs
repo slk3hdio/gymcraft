@@ -31,7 +31,7 @@ async function serve(t, overrides = {}) {
     connect({ request }, done) {
       requests.push(request);
       done(null, ConnectResponse.create({
-        sessionId: "session", entityUuid: request.entityUuid, metadata,
+        protocolVersion: 2, sessionId: "session", entityUuid: request.entityUuid, metadata,
         actionSpace: { components: [{ componentId: "gymcraft:noop" }, { componentId: "gymcraft:jump" }] },
         observationSpace: { components: [{ componentId: "gymcraft:self" }] },
       }));
@@ -74,7 +74,7 @@ test("列举、连接、重置及关闭", async t => {
   ]);
   assert.equal(close.mock.callCount(), 1);
   const env = await GymCraftEnv.connect("a", address);
-  assert.deepEqual(requests, [{ entityUuid: "a" }]);
+  assert.deepEqual(requests, [{ entityUuid: "a", protocolVersion: 2 }]);
   assert.equal(env.entityUuid, "a");
   assert.equal(env.address, address);
   assert.equal(env.sessionId, "session");
@@ -113,9 +113,9 @@ test("单动作、动作批次和空批次", async t => {
   await assert.rejects(env.step([], { timeoutSeconds: NaN }), RangeError);
   await env.close();
   assert.equal(requests[1].sessionId, "session");
-  assert.deepEqual(requests[1].actions.map(a => a.componentId), batch.map(a => a.componentId));
+  assert.deepEqual(requests[1].actions, batch);
   assert.equal(requests[1].timeoutSeconds, 2.5);
-  assert.equal(requests[2].actions[0].componentId, "gymcraft:respawn");
+  assert.equal(requests[2].actions[0].kind.$case, "respawn");
   assert.equal(requests[2].timeoutSeconds, 0);
   assert.deepEqual(requests[3].actions, []);
 });
@@ -152,4 +152,16 @@ test("会话丢失和关闭异常", async t => {
   await env.close();
   assert.equal(close.mock.callCount(), 1);
   await assert.rejects(env.reset(), /已关闭/);
+});
+
+/** 旧版服务端忽略版本号时，客户端应释放已创建的会话。 */
+test("拒绝旧协议并关闭会话", async t => {
+  const { address, requests } = await serve(t, {
+    /** 模拟仅返回会话 ID 的旧服务端。 */
+    connect(call, done) {
+      done(null, ConnectResponse.create({ sessionId: "legacy" }));
+    },
+  });
+  await assert.rejects(GymCraftEnv.connect("a", address), /协议版本/);
+  assert.deepEqual(requests, [{ sessionId: "legacy" }]);
 });

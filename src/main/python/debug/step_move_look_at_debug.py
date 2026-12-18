@@ -27,7 +27,7 @@ from mcrcon import MCRcon  # type: ignore[import-untyped]
 
 from gymcraft.gym.action.components.look_at_pb2 import ProtoLookAt
 from gymcraft.client import single_action
-from gymcraft.types import ACTION_LOOK_AT, OBS_NEARBY_ENTITIES, OBS_NEARBY_ITEMS
+from gymcraft.types import ACTION_LOOK_AT
 
 from e2e_support import E2ESuite, angle_diff, expected_yaw_to, read_server_properties, write_report
 
@@ -162,7 +162,7 @@ class MovementLookE2E(E2ESuite):
         assert self.observation is not None
         cows = [
             entity
-            for entity in self.observation[OBS_NEARBY_ENTITIES].entities
+            for entity in self.observation.nearby_entities.entities
             if entity.entity_type == "minecraft:cow"
         ]
         self.require(len(cows) == 1, f"expected exactly one nearby cow, got {len(cows)}")
@@ -185,7 +185,7 @@ class MovementLookE2E(E2ESuite):
             assert self.observation is not None
             sticks = [
                 item
-                for item in self.observation[OBS_NEARBY_ITEMS].items
+                for item in self.observation.nearby_items.items
                 if item.item.item_id == "minecraft:stick"
             ]
             if sticks:

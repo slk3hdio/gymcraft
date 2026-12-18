@@ -15,15 +15,15 @@ from typing import Any, cast
 from gymcraft.client import GymCraftEnv, single_action
 from gymcraft.gym.action.components import move_to_pb2
 from gymcraft.gym.observation.components import nearby_blocks_pb2, self_pb2
-from gymcraft.types import ACTION_MOVE_TO, OBS_NEARBY_BLOCKS, OBS_SELF
+from gymcraft.types import ACTION_MOVE_TO, OBS_NEARBY_BLOCKS
 
 
 def unpack_self(obs: Any) -> self_pb2.ProtoSelfState:
-    return cast(self_pb2.ProtoSelfState, obs[OBS_SELF])
+    return cast(self_pb2.ProtoSelfState, obs.self)
 
 
 def unpack_nearby_blocks(obs: Any) -> nearby_blocks_pb2.ProtoNearbyBlocks:
-    return cast(nearby_blocks_pb2.ProtoNearbyBlocks, obs[OBS_NEARBY_BLOCKS])
+    return cast(nearby_blocks_pb2.ProtoNearbyBlocks, obs.nearby_blocks)
 
 
 def horizontal_distance(a: tuple[float, float, float], b: tuple[float, float, float]) -> float:
@@ -37,7 +37,7 @@ def block_top_target(block: Any) -> tuple[float, float, float]:
 def print_self(prefix: str, obs: Any) -> tuple[float, float, float]:
     state = unpack_self(obs)
     pos = (state.x, state.y, state.z)
-    header = obs["header"]
+    header = obs.header
     print(
         f"{prefix} pos=({state.x:.3f}, {state.y:.3f}, {state.z:.3f}) "
         f"alive={state.alive} navigating={state.navigating} "
@@ -125,7 +125,7 @@ def main() -> None:
                 f"reward={reward:+.3f} term={terminated} trunc={truncated} "
                 f"action_state={info.get('action_state', {})}"
             )
-            if dist <= args.stop_dist or obs["header"].last_action_description == "reached target":
+            if dist <= args.stop_dist or obs.header.last_action_description == "reached target":
                 print(f"done reached block top at step={step_idx}")
                 break
             if terminated or truncated:

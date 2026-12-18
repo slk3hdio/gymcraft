@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from google.protobuf.message import Message as ProtoMessage
-
 from gymcraft.llm.components.base import ActionComponent, ObservationComponent
 
 
@@ -63,11 +61,3 @@ class ObservationRegistry:
     def field_ids(self) -> tuple[str, ...]:
         """按声明顺序返回全部可分配展示位置的字段名（含虚拟组件）。"""
         return tuple(component.component_id for component in self._components)
-
-    def unpack_map(self) -> dict[str, type[ProtoMessage]]:
-        """返回实体组件的注册 ID → 解包目标 protobuf 类型映射（虚拟组件除外）。"""
-        result: dict[str, type[ProtoMessage]] = {}
-        for component in self._components:
-            if component.payload_type is not None:
-                result[component.component_id] = component.payload_type
-        return result

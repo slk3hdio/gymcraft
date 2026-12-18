@@ -8,8 +8,6 @@ import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.spawnAge
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -84,8 +82,7 @@ public final class PickupGameTests {
         Thread.startVirtualThread(() -> {
             try {
                 response.set(env.step(List.of(ProtoMcAction.newBuilder()
-                    .setComponentId("gymcraft:pick_up_item")
-                    .setPayload(Any.pack(ProtoPickUpItem.newBuilder().setEntityId(item.getId()).build()))
+                    .setPickUpItem(ProtoPickUpItem.newBuilder().setEntityId(item.getId()).build())
                     .build()), 20.0F));
             } catch (Throwable error) {
                 failure.set(error);

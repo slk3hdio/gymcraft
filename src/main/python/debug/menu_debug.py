@@ -35,7 +35,6 @@ from gymcraft.types import (
     ACTION_MOVE_MENU_ITEM,
     ACTION_OPEN_MENU,
     ActionBatch,
-    OBS_MENU,
 )
 
 # Agent-owned slot categories: equipment slot names plus the mob's native container.
@@ -44,7 +43,7 @@ MENU_CATEGORY = "menu"
 
 
 def menu_observation(obs: Any) -> menu_pb2.ProtoMenuObservation:
-    return cast(menu_pb2.ProtoMenuObservation, obs[OBS_MENU])
+    return cast(menu_pb2.ProtoMenuObservation, obs.menu)
 
 
 def action_state(info: dict[str, Any]) -> dict[str, Any]:

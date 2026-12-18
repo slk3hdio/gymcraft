@@ -19,8 +19,15 @@ service GymEnvService {
   rpc ListEnvironments(ListEnvironmentsRequest) returns (ListEnvironmentsResponse);
 }
 
+// 双向确认协议，旧版未携带版本时按 0 拒绝，避免静默丢失动作或观测。
+enum ProtocolVersion {
+  PROTOCOL_VERSION_UNSPECIFIED = 0;
+  TYPED_COMPONENTS = 2;
+}
+
 message ConnectRequest {
   string entity_uuid = 1;
+  ProtocolVersion protocol_version = 2;
 }
 
 message ConnectResponse {
@@ -32,6 +39,7 @@ message ConnectResponse {
   // 结构化空间描述（按组件注册 ID 有序排列），替代旧的 JSON 字符串字段。
   gymcraft.gym.space.ProtoComponentSpaceSet action_space = 6;
   gymcraft.gym.space.ProtoComponentSpaceSet observation_space = 7;
+  ProtocolVersion protocol_version = 8;
 }
 
 message ResetRequest {

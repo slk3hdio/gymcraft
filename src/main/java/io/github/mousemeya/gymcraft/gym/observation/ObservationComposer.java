@@ -1,5 +1,6 @@
 package io.github.mousemeya.gymcraft.gym.observation;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,8 +11,8 @@ import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.google.protobuf.Any;
 import com.google.protobuf.Message;
+import com.google.protobuf.Descriptors.FieldDescriptor;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.entity.Mob;
 
@@ -27,7 +28,7 @@ import io.github.mousemeya.gymcraft.gym.space.McSpace;
  * 观测构建组合器 —— 不包含任何具体观测逻辑的通用构建器。
  * <p>
  * 在 create() 时依次调用每个组件的 create() 方法，
- * 将返回的 Protobuf 消息通过 Any 打包后放入最终的 McObservation。
+ * 将返回的 Protobuf 消息写入已绑定的观测字段。
  * 组合器持有每个观测类型在当前环境中创建的独立 creator 实例（id → 实例）。
  * </p>
  */
@@ -35,10 +36,16 @@ public class ObservationComposer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ObservationComposer.class);
     private final Map<String, ObservationComponentCreator<?>> components;
 
+    private final Map<String, FieldDescriptor> fields = new LinkedHashMap<>();
+
+    /** @param mob 采样实体 @param factories 当前环境装配的观测工厂 */
     public ObservationComposer(Mob mob, Collection<? extends ObservationComponentFactory<?, ?>> factories) {
         var map = new LinkedHashMap<String, ObservationComponentCreator<?>>();
         for (var factory : factories) {
-            map.put(factory.getRegisterId(), factory.create(mob));
+            var creator = factory.create(mob);
+            String id = factory.getRegisterId();
+            fields.put(id, ComponentFields.observation(id, creator.space().descriptor()));
+            map.put(id, creator);
         }
         this.components = map;
     }
@@ -110,7 +117,7 @@ public class ObservationComposer {
             ProtoObservationHeader.Builder headerBuilder;
             try (var headerZone = Profiler.get().zone("obs_header")) {
                 headerBuilder = ProtoObservationHeader.newBuilder()
-                    .setSchemaVersion(1)
+                    .setSchemaVersion(2)
                     .setGameTick(mob.level().getGameTime())
                     // .setDimension(mob.level().dimension().identifier().toString())
                     .setAgentId(mob.getUUID().toString());
@@ -130,7 +137,7 @@ public class ObservationComposer {
 
             for (var entry : this.components.entrySet()) {
                 try (var zone = Profiler.get().zone("obs_" + entry.getKey())) {
-                    builder.putComponents(entry.getKey(), Any.pack(entry.getValue().create(mob)));
+                    builder.setField(fields.get(entry.getKey()), entry.getValue().create(mob));
                 } catch (RuntimeException e) {
                     LOGGER.warn("Failed to create observation component {}: {}", entry.getKey(), e.getMessage());
                 }

@@ -14,7 +14,7 @@ from typing import Any
 from gymcraft.client import GymCraftEnv, single_action
 from gymcraft.gym.action.components.noop_pb2 import ProtoNoop
 from gymcraft.llm import ActionParser, encode_action_batch
-from gymcraft.types import ACTION_NOOP, OBS_CHAT, OBS_SELF, ActionBatch, Observation
+from gymcraft.types import ACTION_NOOP, ActionBatch, Observation
 
 ANGLE_TOLERANCE = 5.0
 
@@ -26,15 +26,15 @@ def angle_diff(a: float, b: float) -> float:
 
 def self_state(observation: Observation) -> Any:
     """从观测字典中取出 ``gymcraft:self`` 组件状态。"""
-    return observation[OBS_SELF]
+    return observation.self
 
 
 def send(env: GymCraftEnv, action: ActionBatch, expected: str = "COMPLETED") -> Any:
     """发送一个原生动作并返回刷新后的观测，同时校验动作状态。"""
     obs, _reward, terminated, truncated, _info = env.step(action)
     assert not terminated and not truncated, "环境在测试中途结束"
-    status = obs["header"].last_action_status
-    description = obs["header"].last_action_description
+    status = obs.header.last_action_status
+    description = obs.header.last_action_description
     print(f"  status={status} desc={description!r}")
     if expected is not None:
         assert status == expected, f"期望 {expected}，实际 {status}: {description}"
@@ -85,7 +85,7 @@ def main() -> None:
     assert angle_diff(after.yaw, target_yaw) < ANGLE_TOLERANCE, "look_at 转向未生效"
 
     print("[chat 观测]")
-    chat = obs.get(OBS_CHAT)
+    chat = obs.chat if obs.HasField("chat") else None
     print(f"  chat 组件: {'空' if chat is None else str(chat)[:200]}")
 
     env.close()

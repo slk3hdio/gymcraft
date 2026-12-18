@@ -21,5 +21,4 @@ COMPONENT = ObservationComponent(
     component_id=OBS_CHAT,
     template="observation/chat.j2",
     prepare=_prepare,
-    payload_type=ProtoRecentChat,
 )

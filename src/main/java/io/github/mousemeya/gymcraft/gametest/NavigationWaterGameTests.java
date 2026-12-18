@@ -7,8 +7,6 @@ import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.spawnAge
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -102,11 +100,10 @@ public final class NavigationWaterGameTests {
      */
     private static ProtoMcAction swimTo(double x, double y, double z) {
         return ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:swim_to")
-            .setPayload(Any.pack(ProtoSwimTo.newBuilder()
+            .setSwimTo(ProtoSwimTo.newBuilder()
                 .setX(x).setY(y).setZ(z)
                 .setStopDistance(0.5)
-                .build()))
+                .build())
             .build();
     }
 

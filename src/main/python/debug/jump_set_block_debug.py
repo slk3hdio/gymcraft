@@ -15,7 +15,7 @@ from typing import Any, cast
 from gymcraft.client import GymCraftEnv, single_action
 from gymcraft.gym.action.components import jump_pb2, noop_pb2, set_block_pb2
 from gymcraft.gym.observation.components import self_pb2
-from gymcraft.types import ActionBatch, ACTION_JUMP, ACTION_NOOP, ACTION_SET_BLOCK, OBS_SELF
+from gymcraft.types import ActionBatch, ACTION_JUMP, ACTION_NOOP, ACTION_SET_BLOCK
 
 
 def self_state(obs: Any) -> self_pb2.ProtoSelfState:
@@ -26,7 +26,7 @@ def self_state(obs: Any) -> self_pb2.ProtoSelfState:
     返回:
         当前实体的自身状态 protobuf。
     """
-    return cast(self_pb2.ProtoSelfState, obs[OBS_SELF])
+    return cast(self_pb2.ProtoSelfState, obs.self)
 
 
 def action_status(obs: Any) -> str:
@@ -37,7 +37,7 @@ def action_status(obs: Any) -> str:
     返回:
         动作状态，例如 ``COMPLETED`` 或 ``FAILED``。
     """
-    return cast(str, obs["header"].last_action_status)
+    return cast(str, obs.header.last_action_status)
 
 
 def step_and_report(env: GymCraftEnv, label: str, action: ActionBatch) -> Any:
@@ -111,7 +111,7 @@ def is_block_exhausted(obs: Any) -> bool:
     返回:
         失败描述表示物品栏没有匹配方块物品时返回 True。
     """
-    description = str(obs["header"].last_action_description).lower()
+    description = str(obs.header.last_action_description).lower()
     return action_status(obs) == "FAILED" and "no matching block item" in description
 
 
@@ -175,7 +175,7 @@ def main() -> None:
                     print(f"block inventory exhausted after {placed_count} placements")
                     break
                 raise RuntimeError(
-                    f"set_block failed unexpectedly: {obs['header'].last_action_description}"
+                    f"set_block failed unexpectedly: {obs.header.last_action_description}"
                 )
             placed_count += 1
             print(f"completed placement count={placed_count}; waiting to land")

@@ -69,6 +69,7 @@ class _FakeAioStub:
         if _FakeAioStub.connect_error is not None:
             raise _FakeAioStub.connect_error
         response = ConnectResponse(
+            protocol_version=request.protocol_version,
             session_id="async-session",
             entity_uuid=request.entity_uuid,
             action_space=ProtoComponentSpaceSet(
@@ -136,6 +137,15 @@ class AsyncGymCraftEnvTests(unittest.IsolatedAsyncioTestCase):
             env = await AsyncGymCraftEnv.connect(config, *args, **kwargs)
         return env, channel, _FakeAioStub.instances[-1]
 
+    async def test_legacy_protocol_closes_session(self) -> None:
+        """检查异步客户端拒绝旧服务端时会关闭会话及通道。"""
+        with patch.object(_FakeAioStub, "Connect", return_value=ConnectResponse(session_id="legacy")):
+            with self.assertRaisesRegex(RuntimeError, "协议版本"):
+                await self._make("uuid")
+        stub = _FakeAioStub.instances[-1]
+        self.assertEqual(["legacy"], [request.session_id for request in stub.close_requests])
+        self.assertEqual(1, stub.channel.close_calls)
+
     async def test_connect_reset_step_and_idempotent_close(self) -> None:
         """连接元数据、reset/step 编解码和重复 close 均符合同步版语义。"""
         config = GymCraftConfig(
@@ -152,7 +162,7 @@ class AsyncGymCraftEnvTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("override-uuid", stub.connect_requests[0].entity_uuid)
 
         observation, reset_info = await env.reset(seed=7, options={"max_steps": 12})
-        self.assertEqual(1, observation["header"].game_tick)
+        self.assertEqual(1, observation.header.game_tick)
         self.assertTrue(reset_info["reset"])
         self.assertTrue(stub.reset_requests[0].HasField("seed"))
         self.assertEqual(7, stub.reset_requests[0].seed)
@@ -161,14 +171,15 @@ class AsyncGymCraftEnvTests(unittest.IsolatedAsyncioTestCase):
         observation, reward, terminated, truncated, step_info = await env.step(
             single_action(ACTION_NOOP, ProtoNoop(), timeout_seconds=2.5)
         )
-        self.assertEqual(2, observation["header"].game_tick)
+        self.assertEqual(2, observation.header.game_tick)
         self.assertEqual(1.5, reward)
         self.assertFalse(terminated)
         self.assertFalse(truncated)
         self.assertTrue(step_info["step"])
         self.assertEqual("async-session", stub.step_requests[0].session_id)
         self.assertEqual(2.5, stub.step_requests[0].timeout_seconds)
-        self.assertEqual(ACTION_NOOP, stub.step_requests[0].actions[0].component_id)
+        self.assertEqual("noop", stub.step_requests[0].actions[0].WhichOneof("kind"))
+        self.assertEqual(2, stub.connect_requests[0].protocol_version)
 
         await env.close()
         await env.close()
@@ -255,7 +266,7 @@ class _LocalAioService(GymEnvServiceServicer):
     async def Connect(self, request: ConnectRequest, context: Any) -> ConnectResponse:
         """接受真实 Connect 并返回固定会话。"""
         self.connects.append(request)
-        response = ConnectResponse(session_id="local-session", entity_uuid=request.entity_uuid)
+        response = ConnectResponse(protocol_version=request.protocol_version, session_id="local-session", entity_uuid=request.entity_uuid)
         response.metadata["transport"] = "grpc.aio"
         return response
 
@@ -315,14 +326,14 @@ class LocalAioGrpcIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual("grpc.aio", env.remote_metadata["transport"])
 
             observation, reset_info = await env.reset(seed=9, options={"max_steps": 20})
-            self.assertEqual(11, observation["header"].game_tick)
+            self.assertEqual(11, observation.header.game_tick)
             self.assertEqual(9, reset_info["seed"])
             self.assertEqual({"max_steps": 20}, reset_info["options"])
 
             observation, reward, terminated, truncated, step_info = await env.step(
                 single_action(ACTION_NOOP, ProtoNoop(), timeout_seconds=3.0)
             )
-            self.assertEqual(12, observation["header"].game_tick)
+            self.assertEqual(12, observation.header.game_tick)
             self.assertEqual(2.25, reward)
             self.assertTrue(terminated)
             self.assertFalse(truncated)

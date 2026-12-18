@@ -26,7 +26,7 @@ import io.github.mousemeya.gymcraft.gym.space.McSpace;
  * @param <T> 对应 Protobuf 消息类型，需继承 {@link com.google.protobuf.Message}
  */
 public interface ActionComponentController<T extends Message> {
-    /** @return 对应的 Protobuf 消息类，用于 Any 解包和类型校验 */
+    /** @return 对应的 Protobuf 消息类，用于读取动作分支并校验消息类型 */
     Class<T> protoType();
 
     /** @return 当前控制器绑定的目标 Mob */

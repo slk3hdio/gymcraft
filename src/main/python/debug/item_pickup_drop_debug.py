@@ -34,8 +34,6 @@ from gymcraft.client import single_action
 from gymcraft.types import (
     ACTION_DROP_ITEM,
     ACTION_PICK_UP_ITEM,
-    OBS_MENU,
-    OBS_NEARBY_ITEMS,
 )
 
 from e2e_support import E2ESuite, read_server_properties, write_report
@@ -67,7 +65,7 @@ class ItemPickupDropE2E(E2ESuite):
     def menu(self) -> ProtoMenuObservation:
         """返回当前观测中的菜单组件（不校验 open，调用者自行要求）。"""
         assert self.observation is not None
-        return self.observation[OBS_MENU]
+        return self.observation.menu
 
     def slot_of(self, item_id: str) -> int:
         """从打开的菜单观测里找到唯一装有指定物品的槽位。"""
@@ -117,7 +115,7 @@ class ItemPickupDropE2E(E2ESuite):
             assert self.observation is not None
             matches = [
                 item.entity_id
-                for item in self.observation[OBS_NEARBY_ITEMS].items
+                for item in self.observation.nearby_items.items
                 if item.item.item_id == item_id and (count is None or item.item.count == count)
             ]
             if matches:
@@ -130,7 +128,7 @@ class ItemPickupDropE2E(E2ESuite):
         assert self.observation is not None
         leftovers = [
             item
-            for item in self.observation[OBS_NEARBY_ITEMS].items
+            for item in self.observation.nearby_items.items
             if item.item.item_id == item_id
         ]
         self.require(not leftovers, f"item entity {item_id} still present: {leftovers}")

@@ -21,7 +21,7 @@ from typing import cast
 import grpc
 
 from gymcraft.client import GymCraftEnv
-from gymcraft.gym.rpc.env_service_pb2 import ConnectRequest, ConnectResponse
+from gymcraft.gym.rpc.env_service_pb2 import ConnectRequest, ConnectResponse, TYPED_COMPONENTS
 from gymcraft.gym.rpc.env_service_pb2_grpc import GymEnvServiceStub
 
 
@@ -34,7 +34,7 @@ def abrupt_connect(address: str, entity_uuid: str) -> str:
     channel = grpc.insecure_channel(address)
     try:
         stub = GymEnvServiceStub(channel)
-        response = cast(ConnectResponse, stub.Connect(ConnectRequest(entity_uuid=entity_uuid)))
+        response = cast(ConnectResponse, stub.Connect(ConnectRequest(entity_uuid=entity_uuid, protocol_version=TYPED_COMPONENTS)))
         return str(response.session_id)
     finally:
         # 不调 CloseSession：模拟客户端被杀，服务端只能靠 transport 终止感知

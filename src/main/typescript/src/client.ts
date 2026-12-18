@@ -1,6 +1,6 @@
 import { credentials, type ServiceError } from "@grpc/grpc-js";
 import {
-  GymEnvServiceClient, type ConnectResponse, type ListEnvironmentsResponse, type ResetResponse, type StepResponse,
+  GymEnvServiceClient, ProtocolVersion, type ConnectResponse, type ListEnvironmentsResponse, type ResetResponse, type StepResponse,
 } from "./generated/gymcraft/gym/rpc/env_service.js";
 import { unpackObservation } from "./observations.js";
 import type {
@@ -71,7 +71,16 @@ export class GymCraftEnv {
     if (!entityUuid.trim()) throw new TypeError("未提供实体 UUID");
     const client = openClient(address);
     try {
-      const response: ConnectResponse = await unary(client.connect.bind(client), { entityUuid });
+      const response: ConnectResponse = await unary(client.connect.bind(client), {
+        entityUuid, protocolVersion: ProtocolVersion.TYPED_COMPONENTS,
+      });
+      if (response.protocolVersion !== ProtocolVersion.TYPED_COMPONENTS) {
+        // 旧服务端会忽略版本字段，主动释放它已经分配的会话。
+        if (response.sessionId) {
+          await unary(client.closeSession.bind(client), { sessionId: response.sessionId }).catch(() => undefined);
+        }
+        throw new Error("GymCraft 协议版本不匹配，请同步更新服务端和客户端");
+      }
       return new GymCraftEnv(client, address, response);
     } catch (error) {
       client.close();
@@ -104,7 +113,7 @@ export class GymCraftEnv {
     if (!Number.isFinite(timeoutSeconds) || !Number.isFinite(Math.fround(timeoutSeconds))) {
       throw new RangeError("超时必须为有限浮点数");
     }
-    const actions = "componentId" in actionOrActions ? [actionOrActions] : [...actionOrActions];
+    const actions = "kind" in actionOrActions ? [actionOrActions] : [...actionOrActions];
     const result: StepResponse = await unary(this.client.step.bind(this.client), { sessionId, actions, timeoutSeconds });
     return {
       observation: unpackObservation(result.observation),

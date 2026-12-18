@@ -9,9 +9,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -218,37 +215,30 @@ public final class DamageLogGameTests {
      */
     private static StepResponse step(AbstractMcEnv env) {
         return env.step(List.of(ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:noop")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+            .setNoop(ProtoNoop.getDefaultInstance())
             .build()), 0.0F);
     }
 
     /**
-     * 从 step/reset 响应解包生命日志观测组件。
+     * 从 step/reset 响应读取生命日志观测组件。
      *
      * @param response step 响应
      * @return 生命日志观测
      */
     private static ProtoHealthLog unpack(StepResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow(COMPONENT_ID).unpack(ProtoHealthLog.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack health log observation", error);
-        }
+        if (!response.getObservation().hasHealthLog()) throw new AssertionError("Missing HealthLog observation");
+        return response.getObservation().getHealthLog();
     }
 
     /**
-     * 从 reset 响应解包生命日志观测组件。
+     * 从 reset 响应读取生命日志观测组件。
      *
      * @param response reset 响应
      * @return 生命日志观测
      */
     private static ProtoHealthLog unpack(ResetResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow(COMPONENT_ID).unpack(ProtoHealthLog.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack health log observation", error);
-        }
+        if (!response.getObservation().hasHealthLog()) throw new AssertionError("Missing HealthLog observation");
+        return response.getObservation().getHealthLog();
     }
 
     /**

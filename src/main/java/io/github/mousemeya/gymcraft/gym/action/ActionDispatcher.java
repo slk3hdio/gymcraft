@@ -1,7 +1,6 @@
 package io.github.mousemeya.gymcraft.gym.action;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import com.google.protobuf.Message;
 import com.mojang.logging.LogUtils;
 import io.github.mousemeya.gymcraft.gym.action.proto.ProtoMcAction;
@@ -20,7 +19,7 @@ import java.util.Map;
 /**
  * 单组件动作分发器。
  * <p>
- * 每个 {@link ProtoMcAction} 只包含一个组件注册 ID 和一个 protobuf 负载。
+ * 每个 {@link ProtoMcAction} 通过 oneof 选择一个动作组件。
  * 本类负责查找 controller、校验负载并转发生命周期；多动作串行调度由运行时处理。
  * </p>
  */
@@ -42,6 +41,7 @@ public class ActionDispatcher {
             if (!controller.supports()) {
                 unsupported.add(factory.getRegisterId());
             }
+            ComponentFields.action(factory.getRegisterId(), controller.space().descriptor());
             map.put(factory.getRegisterId(), controller);
         }
         if (!unsupported.isEmpty()) {
@@ -150,14 +150,9 @@ public class ActionDispatcher {
         if (action == null) {
             return ActionApplyResult.none(ActionState.failed("action is null"));
         }
-        String componentId = action.getComponentId();
+        String componentId = ComponentFields.actionId(action);
         if (componentId.isBlank()) {
-            return ActionApplyResult.none(ActionState.failed("action component_id is empty"));
-        }
-        if (!action.hasPayload()) {
-            return ActionApplyResult.none(ActionState.failed(
-                "action payload is missing", Map.of("component_id", componentId)
-            ));
+            return ActionApplyResult.none(ActionState.failed("missing or unknown action kind"));
         }
         ActionComponentController<?> controller = this.components.get(componentId);
         if (controller == null) {
@@ -165,36 +160,30 @@ public class ActionDispatcher {
                 "unknown action component", Map.of("component_id", componentId)
             ));
         }
-        return applyComponent(controller, action.getPayload(), componentId);
+        return applyComponent(controller, action, componentId);
     }
 
-    /** 对单组件执行类型校验、参数校验和应用。 */
+    /** @param controller 已校验绑定的控制器 @param action 当前动作 @return 该分支的原始消息 */
+    private static <T extends Message> T payload(ActionComponentController<T> controller, ProtoMcAction action) {
+        var field = ProtoMcAction.getDescriptor().findFieldByNumber(action.getKindCase().getNumber());
+        return controller.protoType().cast(action.getField(field));
+    }
+
+    /** 对单组件执行参数校验和应用。 */
     private static <T extends Message> ActionApplyResult applyComponent(
         ActionComponentController<T> controller,
-        Any payload,
+        ProtoMcAction action,
         String componentId
     ) {
-        if (!payload.is(controller.protoType())) {
-            return ActionApplyResult.none(ActionState.failed("unexpected payload type", Map.of(
-                "component_id", componentId,
-                "expected", controller.protoType().getName(),
-                "actual", payload.getTypeUrl()
-            )));
-        }
         try {
-            T unpacked = payload.unpack(controller.protoType());
-            if (!controller.contains(unpacked)) {
+            T input = payload(controller, action);
+            if (!controller.contains(input)) {
                 return ActionApplyResult.none(ActionState.failed(
                     "payload failed validation", Map.of("component_id", componentId)
                 ));
             }
-            ActionApplyResult result = controller.apply(unpacked);
+            ActionApplyResult result = controller.apply(input);
             return result == null ? ActionApplyResult.none() : result;
-        } catch (InvalidProtocolBufferException e) {
-            LOGGER.warn("Failed to unpack action component {}: {}", componentId, e.getMessage());
-            return ActionApplyResult.none(ActionState.failed(
-                "unpack error: " + e.getMessage(), Map.of("component_id", componentId)
-            ));
         } catch (Exception e) {
             LOGGER.warn("Error applying action component {}: {}", componentId, e.getMessage());
             return ActionApplyResult.none(ActionState.failed(
@@ -210,15 +199,15 @@ public class ActionDispatcher {
      * @return 推进后的动作状态；负载非法时返回 FAILED 状态
      */
     public ActionState tick(ProtoMcAction action) {
-        if (action == null || !action.hasPayload()) {
+        if (action == null || action.getKindCase() == ProtoMcAction.KindCase.KIND_NOT_SET) {
             return ActionState.failed("invalid action");
         }
-        String componentId = action.getComponentId();
+        String componentId = ComponentFields.actionId(action);
         ActionComponentController<?> controller = this.components.get(componentId);
         if (controller == null) {
             return ActionState.failed("unknown action component", Map.of("component_id", componentId));
         }
-        return dispatchTick(controller, action.getPayload(), componentId);
+        return dispatchTick(controller, action, componentId);
     }
 
     /**
@@ -239,46 +228,38 @@ public class ActionDispatcher {
 
     /** @param action 需要中断的当前动作 */
     public void onInterrupt(ProtoMcAction action) {
-        if (action == null || !action.hasPayload()) {
+        if (action == null || action.getKindCase() == ProtoMcAction.KindCase.KIND_NOT_SET) {
             return;
         }
-        ActionComponentController<?> controller = this.components.get(action.getComponentId());
+        String componentId = ComponentFields.actionId(action);
+        ActionComponentController<?> controller = this.components.get(componentId);
         if (controller != null) {
-            dispatchInterrupt(controller, action.getPayload(), action.getComponentId());
+            dispatchInterrupt(controller, action, componentId);
         }
     }
 
-    /** 解包负载并推进 controller 一个 tick，返回当前状态。 */
+    /** 推进 controller 一个 tick，返回当前状态。 */
     private static <T extends Message> ActionState dispatchTick(
         ActionComponentController<T> controller,
-        Any payload,
+        ProtoMcAction action,
         String componentId
     ) {
-        if (!payload.is(controller.protoType())) {
-            return ActionState.failed("unexpected payload type", Map.of("component_id", componentId));
-        }
         try {
-            return controller.tick(payload.unpack(controller.protoType()));
-        } catch (InvalidProtocolBufferException e) {
-            LOGGER.warn("Failed to unpack action component {}: {}", componentId, e.getMessage());
-            return ActionState.failed("unpack error: " + e.getMessage(), Map.of("component_id", componentId));
+            return controller.tick(payload(controller, action));
         } catch (Exception e) {
             LOGGER.warn("Error in tick of action component {}: {}", componentId, e.getMessage());
             return ActionState.failed("tick error: " + e.getMessage(), Map.of("component_id", componentId));
         }
     }
 
-    /** 解包负载并转发 onInterrupt 回调。 */
+    /** 转发 onInterrupt 回调。 */
     private static <T extends Message> void dispatchInterrupt(
         ActionComponentController<T> controller,
-        Any payload,
+        ProtoMcAction action,
         String componentId
     ) {
-        if (!payload.is(controller.protoType())) {
-            return;
-        }
         try {
-            controller.onInterrupt(payload.unpack(controller.protoType()));
+            controller.onInterrupt(payload(controller, action));
         } catch (Exception e) {
             LOGGER.warn("Error in onInterrupt callback of action component {}: {}", componentId, e.getMessage());
         }

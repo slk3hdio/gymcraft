@@ -85,15 +85,17 @@ actions.useItem();
 actions.closeMenu({ sessionId: 123n });
 ```
 
-观测总是包含 `header`。其余属性按环境实际返回情况提供，包括 `self`、`world`、`nearbyEntities`、`nearbyBlocks`、`nearbyItems`、`menu`、`interestingBlocks`、`chat` 和 `healthLog`。未知组件或消息类型不匹配会抛出错误。
+观测总是包含 `header`。其余属性按环境实际返回情况提供，包括 `self`、`world`、`nearbyEntities`、`nearbyBlocks`、`nearbyItems`、`menu`、`interestingBlocks`、`chat` 和 `healthLog`。未采样的属性为 `undefined`，已采样的列表可能为空。
+
+协议 v2 需要同步升级模组和客户端。连接时双方校验版本。动作工厂的调用方式保持不变，返回值使用生成的互斥联合类型。可通过 `action.kind.$case` 读取分支名，如 `moveTo`。
 
 游戏刻和菜单会话 ID 等 64 位整数使用 `bigint`。记录 JSON 日志时可使用 `JSON.stringify(result, (_, v) => typeof v === "bigint" ? v.toString() : v)`。环境选项、元数据和 `info` 是普通 JSON 对象，保留 `max_actions_per_step` 等原始键名，不支持 `bigint`。
 
 ## 开发和验证
 
-- `npm run generate` 枚举 [共享协议](../proto/) 下的所有消息并生成 TypeScript 桩，包括通过 Any 引用的组件。
+- `npm run generate` 枚举 [共享协议](../proto/) 下的所有消息并生成 TypeScript 桩。
 - `npm run build` 自动生成协议并编译到 `dist/`，公开入口为 `dist/index.js` 和 `dist/index.d.ts`。
 - `npm run typecheck` 严格检查 SDK、TS 示例与类型用例。
 - `npm test` 运行构建、类型检查、组件测试和本机临时 gRPC 服务测试，无需启动 Minecraft。
 
-修改协议后重新构建，新增组件时同步更新对应的动作工厂或观测注册表与测试。请勿手改或提交 `src/generated/`、`dist/`、`node_modules/`。
+修改协议后重新构建，新增组件时同步更新顶层协议字段、对应的动作工厂与测试。请勿手改或提交 `src/generated/`、`dist/`、`node_modules/`。

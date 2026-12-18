@@ -12,8 +12,6 @@ import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.spawnAge
 import java.util.List;
 import java.util.Map;
 
-import com.google.protobuf.Any;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;

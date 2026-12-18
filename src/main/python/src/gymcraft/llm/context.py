@@ -16,7 +16,6 @@ terminated / truncated / info 只存在于 step 返回值与 ``TurnResult`` 字�
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import cast
 
 from google.protobuf.message import Message as ProtoMessage
 from jinja2 import Environment
@@ -109,7 +108,7 @@ class ContextAssembler:
 
     def _render_fields(self, observation: Observation, fields: set[str]) -> str:
         """按注册表声明顺序渲染指定字段集合；header 行随 last_actions 归属拆分为两种形态。"""
-        header = observation["header"]
+        header = observation.header
         blocks: list[str] = []
         if LAST_ACTIONS_FIELD in fields:
             # 反馈位：header 行携带上批动作摘要，并逐项展开 last_actions
@@ -119,15 +118,15 @@ class ContextAssembler:
         else:
             # 状态位：header 行只保留 game_tick，动作反馈归反馈位
             blocks.append(self._templates.get_template(_HEADER_TEMPLATE).render(header=header).rstrip("\n"))
-        components = cast(dict[str, ProtoMessage], observation)
         for component in OBSERVATION_REGISTRY.components:
             if component.component_id == LAST_ACTIONS_FIELD or component.component_id not in fields:
                 continue
             # 组件缺席（环境未启用/未触发）时直接不渲染，不出现占位文案
-            if component.component_id not in components:
+            name = component.component_id.removeprefix("gymcraft:")
+            if not observation.HasField(name):
                 continue
             # 组件无有效信息（列表为空、菜单未打开等）时模板渲染为空，同样不渲染
-            text = self._render_component(component, components[component.component_id])
+            text = self._render_component(component, getattr(observation, name))
             if text:
                 blocks.append(text)
         return "\n".join(blocks)

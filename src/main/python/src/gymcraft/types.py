@@ -1,32 +1,13 @@
-"""GymCraft 动作批次与观测的 wire 级类型信息。
+"""组件注册 ID 供空间和 DSL 使用，动作及观测直接采用生成的协议类型。"""
 
-单个 ``Action`` 由完整组件注册 ID 和 protobuf 负载组成；``ActionBatch``
-保存按顺序执行的动作列表与 step 共享超时。观测仍以完整注册 ID
-为键解包 ``ProtoMcObservation.components``。
-
-本模块只承载线缆契约（组件注册 ID 常量与 TypedDict）；组件的 DSL 语法、
-解析与渲染声明见 ``gymcraft.llm.components``。
-"""
-
+from collections.abc import Sequence
 from typing import Final, NotRequired, TypedDict
 
-from google.protobuf.message import Message as ProtoMessage
-
-from gymcraft.gym.observation.components.chat_pb2 import ProtoRecentChat
-from gymcraft.gym.observation.components.health_log_pb2 import ProtoHealthLog
-from gymcraft.gym.observation.components.interesting_blocks_pb2 import (
-    ProtoInterestingBlocks,
-)
-from gymcraft.gym.observation.components.menu_pb2 import ProtoMenuObservation
-from gymcraft.gym.observation.components.nearby_blocks_pb2 import ProtoNearbyBlocks
-from gymcraft.gym.observation.components.nearby_entities_pb2 import ProtoNearbyEntities
-from gymcraft.gym.observation.components.nearby_items_pb2 import ProtoNearbyItems
-from gymcraft.gym.observation.components.self_pb2 import ProtoSelfState
-from gymcraft.gym.observation.components.world_pb2 import ProtoWorldState
-from gymcraft.gym.observation.observation_pb2 import ProtoObservationHeader
+from gymcraft.gym.action.action_pb2 import ProtoMcAction as Action
+from gymcraft.gym.observation.observation_pb2 import ProtoMcObservation as Observation
 
 
-# ── 动作组件注册 id（完整 wire 键，含 `gymcraft:` 命名空间）────────────────────
+# ── 动作组件注册 id（完整注册 ID，含 `gymcraft:` 命名空间）────────────────────
 ACTION_STEP_MOVE: Final = "gymcraft:step_move"
 ACTION_LOOK_AT: Final = "gymcraft:look_at"
 ACTION_MOVE_TO: Final = "gymcraft:move_to"
@@ -49,7 +30,7 @@ ACTION_SEND_CHAT: Final = "gymcraft:send_chat"
 ACTION_RESPAWN: Final = "gymcraft:respawn"
 ACTION_WAIT_PLAYER_MESSAGE: Final = "gymcraft:wait_player_message"
 
-# ── 观测组件注册 id（完整 wire 键，含 `gymcraft:` 命名空间）────────────────────
+# ── 观测组件注册 id（完整注册 ID，含 `gymcraft:` 命名空间）────────────────────
 OBS_SELF: Final = "gymcraft:self"
 OBS_WORLD: Final = "gymcraft:world"
 OBS_NEARBY_ENTITIES: Final = "gymcraft:nearby_entities"
@@ -67,13 +48,6 @@ LAST_ACTIONS_FIELD: Final = "last_actions"
 TIMEOUT_SECONDS: Final = "timeout_seconds"
 
 
-class Action(TypedDict):
-    """表示一个且仅一个动作组件。"""
-
-    component_id: str
-    payload: ProtoMessage
-
-
 class ActionBatch(TypedDict):
     """表示一次 step 中按输入顺序执行的动作批次。"""
 
@@ -81,21 +55,5 @@ class ActionBatch(TypedDict):
     timeout_seconds: NotRequired[float]
 
 
-Observation = TypedDict(
-    "Observation",
-    {
-        # 用户视角的观测（解包后的 ``ProtoMcObservation``）：header + 若干观测组件。
-        "header": ProtoObservationHeader,
-        # 观测组件键即完整 wire 键（含 ``gymcraft:`` 命名空间），组件可能缺席
-        # （如环境未启用 / 未触发条件），一律使用 NotRequired。
-        "gymcraft:self": NotRequired[ProtoSelfState],
-        "gymcraft:world": NotRequired[ProtoWorldState],
-        "gymcraft:nearby_entities": NotRequired[ProtoNearbyEntities],
-        "gymcraft:nearby_blocks": NotRequired[ProtoNearbyBlocks],
-        "gymcraft:menu": NotRequired[ProtoMenuObservation],
-        "gymcraft:nearby_items": NotRequired[ProtoNearbyItems],
-        "gymcraft:interesting_blocks": NotRequired[ProtoInterestingBlocks],
-        "gymcraft:chat": NotRequired[ProtoRecentChat],
-        "gymcraft:health_log": NotRequired[ProtoHealthLog],
-    },
-)
+# 单动作和序列使用默认超时，批次字典可携带共享超时。
+StepInput = Action | Sequence[Action] | ActionBatch

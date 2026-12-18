@@ -1,7 +1,7 @@
 """LLM 工具包的组件声明基类。
 
 每个动作/观测组件对应一份声明：动作组件声明 DSL 命令、用法文案与解析器；
-观测组件声明解包类型、Jinja 模板与模板上下文准备器。新增组件 = 新增一个
+观测组件声明 Jinja 模板与模板上下文准备器。为协议已有的组件新增一个
 声明模块并在对应 ``__init__`` 中登记，解析、渲染、prompt 全部自动跟进。
 """
 
@@ -29,7 +29,7 @@ ActionMergeFn = Callable[[list["ParsedAction"], "ParsedAction", int], None]
 class ActionComponent:
     """动作组件声明：注册 ID、DSL 命令名、用法/语义文案与解析器。"""
 
-    component_id: str  # 完整 wire 键，如 "gymcraft:move_to"
+    component_id: str  # 完整注册 ID，如 "gymcraft:move_to"
     command: str  # DSL 命令名（不含前导 /），通常即组件短名
     usage: str  # 单行语法，如 "/move_to <x> <y> <z> [stop_distance]"
     help: str  # 语义说明，随命令速查表进入 system prompt；空串表示无补充说明
@@ -46,10 +46,8 @@ ObservationPrepareFn = Callable[[ProtoMessage], dict[str, Any]]
 
 @dataclass(frozen=True)
 class ObservationComponent:
-    """观测组件声明：注册 ID、解包类型、Jinja 模板与上下文准备器。"""
+    """观测组件声明：注册 ID、Jinja 模板与上下文准备器。"""
 
-    component_id: str  # 完整 wire 键，如 "gymcraft:self"；虚拟组件用裸名（如 "last_actions"）
+    component_id: str  # 完整注册 ID，如 "gymcraft:self"；虚拟组件用裸名（如 "last_actions"）
     template: str  # 模板名，如 "observation/self.j2"
     prepare: ObservationPrepareFn
-    # 观测解包目标 protobuf 类型；None 表示 header 派生的虚拟组件（不进 unpack 表）
-    payload_type: type[ProtoMessage] | None

@@ -55,7 +55,6 @@ from gymcraft.types import (
     ACTION_LOOK_AT,
     ACTION_NOOP,
     ACTION_SEND_CHAT,
-    ACTION_SET_BLOCK,
     ACTION_UPDATE_INTERESTING_BLOCKS,
     OBS_MENU,
     TIMEOUT_SECONDS,
@@ -72,112 +71,109 @@ def _turn_result(observation: Observation | None = None) -> TurnResult:
 
 def _observation(tick: int = 1) -> Observation:
     """创建含自身、世界、实体和方块的最小测试观测。"""
-    return cast(
-        Observation,
-        {
-            "header": ProtoObservationHeader(
-                schema_version=1,
-                game_tick=tick,
-                agent_id="agent-test",
-                last_action_status="COMPLETED",
-                last_action_description="test",
-            ),
-            "gymcraft:self": self_pb2.ProtoSelfState(
-                entity_type="minecraft:zombie",
-                uuid="00000000-0000-0000-0000-000000000001",
-                health=18,
-                max_health=20,
-                x=10.5,
-                y=64,
-                z=-2.5,
-                alive=True,
-                on_ground=True,
-            ),
-            "gymcraft:world": world_pb2.ProtoWorldState(
-                day_time=6000,
-                dimension="minecraft:overworld",
-                biome="minecraft:plains",
-                structure="minecraft:village_plains",
-                structures=[
-                    world_pb2.ProtoStructureLocation(
-                        structure_id="minecraft:village_plains",
-                        x=32,
-                        y=64,
-                        z=16,
-                        distance=26.5,
-                    ),
-                ],
-            ),
-            "gymcraft:nearby_entities": nearby_entities_pb2.ProtoNearbyEntities(
-                entities=[
-                    entity_view_pb2.ProtoEntityView(
-                        entity_id=2,
-                        entity_type="minecraft:cow",
-                        uuid="00000000-0000-0000-0000-000000000002",
-                        x=12,
-                        y=64,
-                        z=-2,
-                        distance=1.6,
-                        living=True,
-                    ),
-                    entity_view_pb2.ProtoEntityView(
-                        entity_id=1,
-                        entity_type="minecraft:skeleton",
-                        uuid="00000000-0000-0000-0000-000000000003",
-                        x=20,
-                        y=64,
-                        z=-2,
-                        distance=9.5,
-                        living=True,
-                        hostile=True,
-                    ),
-                ]
-            ),
-            "gymcraft:nearby_blocks": nearby_blocks_pb2.ProtoNearbyBlocks(
-                blocks=[
-                    block_view_pb2.ProtoBlockView(x=12, y=64, z=-2, block_id="minecraft:stone", distance=2),
-                    block_view_pb2.ProtoBlockView(x=11, y=64, z=-2, block_id="minecraft:chest", distance=1),
-                ]
-            ),
-            "gymcraft:interesting_blocks": interesting_blocks_pb2.ProtoInterestingBlocks(
-                blocks=[
-                    block_view_pb2.ProtoBlockView(
-                        x=14,
-                        y=63,
-                        z=-2,
-                        block_id="minecraft:diamond_ore",
-                        distance=4.2,
-                    ),
-                    block_view_pb2.ProtoBlockView(
-                        x=11,
-                        y=63,
-                        z=-2,
-                        block_id="minecraft:ancient_debris",
-                        distance=1.5,
-                    ),
-                ]
-            ),
-            "gymcraft:nearby_items": nearby_items_pb2.ProtoNearbyItems(
-                items=[
-                    item_entity_view_pb2.ProtoItemEntityView(
-                        entity_id=7,
-                        uuid="00000000-0000-0000-0000-000000000004",
-                        x=11,
-                        y=64,
-                        z=-2,
-                        distance=1.2,
-                        item=item_stack_view_pb2.ProtoItemStackView(item_id="minecraft:apple", count=3),
-                    ),
-                ]
-            ),
-            "gymcraft:chat": chat_pb2.ProtoRecentChat(
-                messages=[
-                    chat_pb2.ProtoChatMessage(game_tick=1, sender="Steve", content="hello"),
-                    chat_pb2.ProtoChatMessage(game_tick=2, sender="", content="Server restarting"),
-                    chat_pb2.ProtoChatMessage(game_tick=3, sender="Alex", content="follow me"),
-                ]
-            ),
-        },
+    return Observation(
+        header=ProtoObservationHeader(
+            schema_version=2,
+            game_tick=tick,
+            agent_id="agent-test",
+            last_action_status="COMPLETED",
+            last_action_description="test",
+        ),
+        self=self_pb2.ProtoSelfState(
+            entity_type="minecraft:zombie",
+            uuid="00000000-0000-0000-0000-000000000001",
+            health=18,
+            max_health=20,
+            x=10.5,
+            y=64,
+            z=-2.5,
+            alive=True,
+            on_ground=True,
+        ),
+        world=world_pb2.ProtoWorldState(
+            day_time=6000,
+            dimension="minecraft:overworld",
+            biome="minecraft:plains",
+            structure="minecraft:village_plains",
+            structures=[
+                world_pb2.ProtoStructureLocation(
+                    structure_id="minecraft:village_plains",
+                    x=32,
+                    y=64,
+                    z=16,
+                    distance=26.5,
+                ),
+            ],
+        ),
+        nearby_entities=nearby_entities_pb2.ProtoNearbyEntities(
+            entities=[
+                entity_view_pb2.ProtoEntityView(
+                    entity_id=2,
+                    entity_type="minecraft:cow",
+                    uuid="00000000-0000-0000-0000-000000000002",
+                    x=12,
+                    y=64,
+                    z=-2,
+                    distance=1.6,
+                    living=True,
+                ),
+                entity_view_pb2.ProtoEntityView(
+                    entity_id=1,
+                    entity_type="minecraft:skeleton",
+                    uuid="00000000-0000-0000-0000-000000000003",
+                    x=20,
+                    y=64,
+                    z=-2,
+                    distance=9.5,
+                    living=True,
+                    hostile=True,
+                ),
+            ]
+        ),
+        nearby_blocks=nearby_blocks_pb2.ProtoNearbyBlocks(
+            blocks=[
+                block_view_pb2.ProtoBlockView(x=12, y=64, z=-2, block_id="minecraft:stone", distance=2),
+                block_view_pb2.ProtoBlockView(x=11, y=64, z=-2, block_id="minecraft:chest", distance=1),
+            ]
+        ),
+        interesting_blocks=interesting_blocks_pb2.ProtoInterestingBlocks(
+            blocks=[
+                block_view_pb2.ProtoBlockView(
+                    x=14,
+                    y=63,
+                    z=-2,
+                    block_id="minecraft:diamond_ore",
+                    distance=4.2,
+                ),
+                block_view_pb2.ProtoBlockView(
+                    x=11,
+                    y=63,
+                    z=-2,
+                    block_id="minecraft:ancient_debris",
+                    distance=1.5,
+                ),
+            ]
+        ),
+        nearby_items=nearby_items_pb2.ProtoNearbyItems(
+            items=[
+                item_entity_view_pb2.ProtoItemEntityView(
+                    entity_id=7,
+                    uuid="00000000-0000-0000-0000-000000000004",
+                    x=11,
+                    y=64,
+                    z=-2,
+                    distance=1.2,
+                    item=item_stack_view_pb2.ProtoItemStackView(item_id="minecraft:apple", count=3),
+                ),
+            ]
+        ),
+        chat=chat_pb2.ProtoRecentChat(
+            messages=[
+                chat_pb2.ProtoChatMessage(game_tick=1, sender="Steve", content="hello"),
+                chat_pb2.ProtoChatMessage(game_tick=2, sender="", content="Server restarting"),
+                chat_pb2.ProtoChatMessage(game_tick=3, sender="Alex", content="follow me"),
+            ]
+        ),
     )
 
 
@@ -324,24 +320,22 @@ class ActionParserTests(unittest.TestCase):
         parsed = ActionParser().parse("```gymcraft-action\n/set_block 1 64 2 minecraft:stone\n```")
         encoded = encode_action_batch(parsed.batch)
         self.assertEqual(10.0, encoded[TIMEOUT_SECONDS])
-        self.assertEqual(ACTION_SET_BLOCK, encoded["actions"][0]["component_id"])
-        self.assertIsInstance(encoded["actions"][0]["payload"], set_block_pb2.ProtoSetBlock)
+        self.assertEqual("set_block", encoded["actions"][0].WhichOneof("kind"))
+        self.assertIsInstance(encoded["actions"][0].set_block, set_block_pb2.ProtoSetBlock)
 
     def test_client_encodes_ordered_actions_and_shared_timeout(self) -> None:
         """客户端应将单组件 action 和有序批次编码到新 wire 字段。"""
         payload = jump_pb2.ProtoJump()
-        action: Action = {"component_id": ACTION_JUMP, "payload": payload}
-        encoded_action = make_action(action)
-        self.assertEqual(ACTION_JUMP, encoded_action.component_id)
-        unpacked = jump_pb2.ProtoJump()
-        self.assertTrue(encoded_action.payload.Unpack(unpacked))
+        action: Action = make_action(ACTION_JUMP, payload)
+        self.assertEqual("jump", action.WhichOneof("kind"))
+        self.assertEqual(payload, action.jump)
 
         request = make_step_request("session", {
             "timeout_seconds": 2.5,
             "actions": [action, action],
         })
         self.assertEqual(2.5, request.timeout_seconds)
-        self.assertEqual([ACTION_JUMP, ACTION_JUMP], [item.component_id for item in request.actions])
+        self.assertEqual(["jump", "jump"], [item.WhichOneof("kind") for item in request.actions])
 
         empty = make_step_request("session", {"actions": []})
         self.assertEqual(0, len(empty.actions))
@@ -460,7 +454,7 @@ class ObservationAndContextTests(unittest.TestCase):
             for index in range(12)
         ]
         observation = _observation()
-        observation["gymcraft:nearby_entities"] = nearby_entities_pb2.ProtoNearbyEntities(entities=entities)
+        observation.nearby_entities.CopyFrom(nearby_entities_pb2.ProtoNearbyEntities(entities=entities))
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertIn("entities: total=12", text)
         self.assertNotIn("shown", text)
@@ -495,7 +489,7 @@ class ObservationAndContextTests(unittest.TestCase):
     def test_world_structures_listed_fully(self) -> None:
         """附近结构应全量渲染注册 ID、坐标和距离，不做条数裁剪。"""
         observation = _observation()
-        observation["gymcraft:world"] = world_pb2.ProtoWorldState(
+        observation.world.CopyFrom(world_pb2.ProtoWorldState(
             day_time=6000,
             dimension="minecraft:overworld",
             biome="minecraft:ocean",
@@ -507,7 +501,7 @@ class ObservationAndContextTests(unittest.TestCase):
                     structure_id="minecraft:shipwreck", x=60, y=40, z=0, distance=50.0
                 ),
             ],
-        )
+        ))
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertIn("structures: total=2", text)
         self.assertNotIn("shown", text)
@@ -517,11 +511,11 @@ class ObservationAndContextTests(unittest.TestCase):
     def test_world_without_structure_renders_none(self) -> None:
         """不在结构内时结构字段为空串，文本必须渲染为 none 而不是留空。"""
         observation = _observation()
-        observation["gymcraft:world"] = world_pb2.ProtoWorldState(
+        observation.world.CopyFrom(world_pb2.ProtoWorldState(
             day_time=6000,
             dimension="minecraft:overworld",
             biome="minecraft:ocean",
-        )
+        ))
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertIn("biome=minecraft:ocean structure=none", text)
 
@@ -538,12 +532,12 @@ class ObservationAndContextTests(unittest.TestCase):
                 item_id="minecraft:iron_pickaxe", count=1
             ),
         )
-        observation["gymcraft:self"] = held
+        observation.self.CopyFrom(held)
         assembler = ContextAssembler(ActionParser())
         text = assembler.render_observation(observation, full=True)
         self.assertIn("main_hand=minecraft:iron_pickaxex1", text)
 
-        observation["gymcraft:self"] = self_pb2.ProtoSelfState(entity_type="minecraft:zombie")
+        observation.self.CopyFrom(self_pb2.ProtoSelfState(entity_type="minecraft:zombie"))
         text = assembler.render_observation(observation, full=True)
         self.assertIn("main_hand=empty", text)
 
@@ -551,7 +545,7 @@ class ObservationAndContextTests(unittest.TestCase):
         """菜单打开时渲染会话与槽位（连续同类空槽压缩为区间行）；未打开或缺席时不渲染。"""
         assembler = ContextAssembler(ActionParser())
         observation = _observation()
-        observation["gymcraft:menu"] = menu_pb2.ProtoMenuObservation(
+        observation.menu.CopyFrom(menu_pb2.ProtoMenuObservation(
             open=True,
             session_id=1,
             menu_type="minecraft:generic_9x3",
@@ -567,18 +561,18 @@ class ObservationAndContextTests(unittest.TestCase):
                 slot_pb2.ProtoSlotView(slot_id=10, category="agent_container"),
                 slot_pb2.ProtoSlotView(slot_id=12, category="agent_container"),
             ],
-        )
+        ))
         text = assembler.render_observation(observation, full=True)
         self.assertIn('menu: open=true session=1 type="minecraft:generic_9x3" title="Chest"', text)
         self.assertIn("0 menu minecraft:apple 2", text)
         self.assertIn("8-10 agent_container empty 0", text)
         self.assertIn("12 agent_container empty 0", text)
 
-        observation["gymcraft:menu"] = menu_pb2.ProtoMenuObservation(open=False)
+        observation.menu.CopyFrom(menu_pb2.ProtoMenuObservation(open=False))
         text = assembler.render_observation(observation, full=True)
         self.assertNotIn("menu:", text)
 
-        del observation["gymcraft:menu"]
+        observation.ClearField("menu")
         text = assembler.render_observation(observation, full=True)
         self.assertNotIn("menu:", text)
 
@@ -593,15 +587,15 @@ class ObservationAndContextTests(unittest.TestCase):
         self.assertLess(text.index('"hello"'), text.index('"follow me"'))
 
         observation = _observation()
-        del observation["gymcraft:chat"]
+        observation.ClearField("chat")
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertNotIn("New message received", text)
 
     def test_entity_names_in_observation(self) -> None:
         """自身和附近实体仅在有名称时渲染名称，未命名实体不显示空标签。"""
         observation = _observation()
-        observation["gymcraft:self"].name = "AgentName"
-        observation["gymcraft:nearby_entities"].entities[0].name = "Bob"
+        observation.self.name = "AgentName"
+        observation.nearby_entities.entities[0].name = "Bob"
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertRegex(text, r"(?m)^self: .* name=AgentName$")
         self.assertRegex(text, r"(?m)^2 minecraft:cow .* name=Bob$")
@@ -610,7 +604,7 @@ class ObservationAndContextTests(unittest.TestCase):
     def test_health_log_incremental_format(self) -> None:
         """伤害日志应渲染增量标题与记录字段；组件缺席时不渲染。"""
         observation = _observation()
-        observation["gymcraft:health_log"] = health_log_pb2.ProtoHealthLog(
+        observation.health_log.CopyFrom(health_log_pb2.ProtoHealthLog(
             damage_records=[
                 health_log_pb2.ProtoDamageRecord(
                     game_tick=5,
@@ -622,7 +616,7 @@ class ObservationAndContextTests(unittest.TestCase):
                     source_entity_name="Biter",
                 ),
             ]
-        )
+        ))
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertIn("You got hurt!", text)
         self.assertIn(
@@ -630,25 +624,25 @@ class ObservationAndContextTests(unittest.TestCase):
             text,
         )
 
-        del observation["gymcraft:health_log"]
+        observation.ClearField("health_log")
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertNotIn("You got hurt", text)
 
     def test_empty_components_are_omitted(self) -> None:
         """组件无有效信息（列表为空、菜单未打开、无附近结构）时不渲染对应段落。"""
         observation = _observation()
-        observation["gymcraft:nearby_entities"] = nearby_entities_pb2.ProtoNearbyEntities()
-        observation["gymcraft:nearby_blocks"] = nearby_blocks_pb2.ProtoNearbyBlocks()
-        observation["gymcraft:interesting_blocks"] = interesting_blocks_pb2.ProtoInterestingBlocks()
-        observation["gymcraft:nearby_items"] = nearby_items_pb2.ProtoNearbyItems()
-        observation["gymcraft:chat"] = chat_pb2.ProtoRecentChat()
-        observation["gymcraft:health_log"] = health_log_pb2.ProtoHealthLog()
-        observation["gymcraft:menu"] = menu_pb2.ProtoMenuObservation(open=False)
-        observation["gymcraft:world"] = world_pb2.ProtoWorldState(
+        observation.nearby_entities.CopyFrom(nearby_entities_pb2.ProtoNearbyEntities())
+        observation.nearby_blocks.CopyFrom(nearby_blocks_pb2.ProtoNearbyBlocks())
+        observation.interesting_blocks.CopyFrom(interesting_blocks_pb2.ProtoInterestingBlocks())
+        observation.nearby_items.CopyFrom(nearby_items_pb2.ProtoNearbyItems())
+        observation.chat.CopyFrom(chat_pb2.ProtoRecentChat())
+        observation.health_log.CopyFrom(health_log_pb2.ProtoHealthLog())
+        observation.menu.CopyFrom(menu_pb2.ProtoMenuObservation(open=False))
+        observation.world.CopyFrom(world_pb2.ProtoWorldState(
             day_time=6000,
             dimension="minecraft:overworld",
             biome="minecraft:plains",
-        )
+        ))
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertNotIn("entities:", text)
         self.assertNotIn("nearby blocks", text)
@@ -666,8 +660,8 @@ class ObservationAndContextTests(unittest.TestCase):
     def test_header_lists_per_action_feedback(self) -> None:
         """反馈位 header 应输出批次摘要并逐项展开上批动作（来自观测 header）。"""
         observation = _observation()
-        observation["header"] = ProtoObservationHeader(
-            schema_version=1,
+        observation.header.CopyFrom(ProtoObservationHeader(
+            schema_version=2,
             game_tick=7,
             agent_id="agent-test",
             last_action_status="COMPLETED",
@@ -686,7 +680,7 @@ class ObservationAndContextTests(unittest.TestCase):
                     description="agent is dead",
                 ),
             ],
-        )
+        ))
         assembler = ContextAssembler(ActionParser())
         text = assembler.render_turn_result(_turn_result(observation))
         self.assertIn("action batch completed (2/2)", text)
@@ -874,9 +868,9 @@ class ObservationAndContextTests(unittest.TestCase):
         )
         history = ConversationHistory(max_turns=4)
         history_observation = _observation()
-        history_observation["gymcraft:menu"] = menu_pb2.ProtoMenuObservation(
+        history_observation.menu.CopyFrom(menu_pb2.ProtoMenuObservation(
             open=True, session_id=1, menu_type="minecraft:generic_9x3", title="Chest"
-        )
+        ))
         history.add("raw", _turn_result(history_observation))
         context = assembler.build(
             task="任务",

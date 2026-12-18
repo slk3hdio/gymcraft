@@ -3,6 +3,7 @@ from gymcraft.gym.action import action_pb2 as _action_pb2
 from gymcraft.gym.observation import observation_pb2 as _observation_pb2
 from gymcraft.gym.space import space_spec_pb2 as _space_spec_pb2
 from google.protobuf.internal import containers as _containers
+from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
 from collections.abc import Iterable as _Iterable, Mapping as _Mapping
@@ -10,25 +11,36 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class ProtocolVersion(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PROTOCOL_VERSION_UNSPECIFIED: _ClassVar[ProtocolVersion]
+    TYPED_COMPONENTS: _ClassVar[ProtocolVersion]
+PROTOCOL_VERSION_UNSPECIFIED: ProtocolVersion
+TYPED_COMPONENTS: ProtocolVersion
+
 class ConnectRequest(_message.Message):
-    __slots__ = ("entity_uuid",)
+    __slots__ = ("entity_uuid", "protocol_version")
     ENTITY_UUID_FIELD_NUMBER: _ClassVar[int]
+    PROTOCOL_VERSION_FIELD_NUMBER: _ClassVar[int]
     entity_uuid: str
-    def __init__(self, entity_uuid: _Optional[str] = ...) -> None: ...
+    protocol_version: ProtocolVersion
+    def __init__(self, entity_uuid: _Optional[str] = ..., protocol_version: _Optional[_Union[ProtocolVersion, str]] = ...) -> None: ...
 
 class ConnectResponse(_message.Message):
-    __slots__ = ("session_id", "entity_uuid", "metadata", "action_space", "observation_space")
+    __slots__ = ("session_id", "entity_uuid", "metadata", "action_space", "observation_space", "protocol_version")
     SESSION_ID_FIELD_NUMBER: _ClassVar[int]
     ENTITY_UUID_FIELD_NUMBER: _ClassVar[int]
     METADATA_FIELD_NUMBER: _ClassVar[int]
     ACTION_SPACE_FIELD_NUMBER: _ClassVar[int]
     OBSERVATION_SPACE_FIELD_NUMBER: _ClassVar[int]
+    PROTOCOL_VERSION_FIELD_NUMBER: _ClassVar[int]
     session_id: str
     entity_uuid: str
     metadata: _struct_pb2.Struct
     action_space: _space_spec_pb2.ProtoComponentSpaceSet
     observation_space: _space_spec_pb2.ProtoComponentSpaceSet
-    def __init__(self, session_id: _Optional[str] = ..., entity_uuid: _Optional[str] = ..., metadata: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., action_space: _Optional[_Union[_space_spec_pb2.ProtoComponentSpaceSet, _Mapping]] = ..., observation_space: _Optional[_Union[_space_spec_pb2.ProtoComponentSpaceSet, _Mapping]] = ...) -> None: ...
+    protocol_version: ProtocolVersion
+    def __init__(self, session_id: _Optional[str] = ..., entity_uuid: _Optional[str] = ..., metadata: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., action_space: _Optional[_Union[_space_spec_pb2.ProtoComponentSpaceSet, _Mapping]] = ..., observation_space: _Optional[_Union[_space_spec_pb2.ProtoComponentSpaceSet, _Mapping]] = ..., protocol_version: _Optional[_Union[ProtocolVersion, str]] = ...) -> None: ...
 
 class ResetRequest(_message.Message):
     __slots__ = ("session_id", "seed", "options")

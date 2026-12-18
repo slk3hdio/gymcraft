@@ -2,7 +2,15 @@ syntax = "proto3";
 
 package gymcraft.gym.observation;
 
-import "google/protobuf/any.proto";
+import "gymcraft/gym/observation/components/chat.proto";
+import "gymcraft/gym/observation/components/health_log.proto";
+import "gymcraft/gym/observation/components/interesting_blocks.proto";
+import "gymcraft/gym/observation/components/menu.proto";
+import "gymcraft/gym/observation/components/nearby_blocks.proto";
+import "gymcraft/gym/observation/components/nearby_entities.proto";
+import "gymcraft/gym/observation/components/nearby_items.proto";
+import "gymcraft/gym/observation/components/self.proto";
+import "gymcraft/gym/observation/components/world.proto";
 
 option java_multiple_files = true;
 option java_package = "io.github.mousemeya.gymcraft.gym.observation.proto";
@@ -27,5 +35,17 @@ message ProtoObservationHeader {
 
 message ProtoMcObservation {
   ProtoObservationHeader header = 1;
-  map<string, google.protobuf.Any> components = 2; // 键为组件注册id
+  reserved 2;
+  reserved "components";
+
+  // 只写入环境实际生成的组件，空消息仍表示本次已采样。
+  ProtoSelfState self = 3;
+  ProtoNearbyEntities nearby_entities = 4;
+  ProtoNearbyBlocks nearby_blocks = 5;
+  ProtoInterestingBlocks interesting_blocks = 6;
+  ProtoWorldState world = 7;
+  ProtoMenuObservation menu = 8;
+  ProtoNearbyItems nearby_items = 9;
+  ProtoRecentChat chat = 10;
+  ProtoHealthLog health_log = 11;
 }

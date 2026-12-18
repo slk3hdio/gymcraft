@@ -1,5 +1,6 @@
 package io.github.mousemeya.gymcraft.gametest;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertEquals;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertTrue;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.infoJson;
@@ -10,7 +11,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
 import com.google.protobuf.Message;
 
 import net.minecraft.core.BlockPos;
@@ -215,8 +215,7 @@ public final class MiningEnvGameTests {
     /** 执行一个 protobuf 动作。 */
     private static StepResponse step(McEnv env, String componentId, Message payload) {
         ProtoMcAction action = ProtoMcAction.newBuilder()
-            .setComponentId(componentId)
-            .setPayload(Any.pack(payload))
+            .setField(ComponentFields.action(componentId, payload.getDescriptorForType()), payload)
             .build();
         return env.step(List.of(action), 0.0F);
     }

@@ -11,7 +11,12 @@ from gymcraft.config import (
 )
 from gymcraft.llm import AsyncLLMGymCraftEnv, LLMGymCraftEnv
 
+from gymcraft.types import Action, ActionBatch, Observation
+
 __all__ = [
+    "Action",
+    "ActionBatch",
+    "Observation",
     "AsyncGymCraftEnv",
     "AsyncLLMGymCraftEnv",
     "CompletionsConfig",

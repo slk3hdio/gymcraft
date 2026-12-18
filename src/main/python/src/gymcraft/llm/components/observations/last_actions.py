@@ -21,5 +21,4 @@ COMPONENT = ObservationComponent(
     component_id=LAST_ACTIONS_FIELD,
     template="observation/last_actions.j2",
     prepare=_prepare,
-    payload_type=None,
 )

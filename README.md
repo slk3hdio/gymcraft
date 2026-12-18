@@ -168,8 +168,10 @@ uv sync
 
 ### 4. Python 最小示例
 
+**协议 v2 需要同步更新模组与 Python 或 TypeScript 客户端。** 建连时双方校验版本，旧版客户端无法连接新版服务端。每项动作选择一个固定分支，观测只包含本次实际采样的组件。当前环境支持的组件以连接时返回的空间目录为准。
+
 ```python
-from gymcraft import GymCraftEnv
+from gymcraft import Action, GymCraftEnv
 from gymcraft.gym.action.components import noop_pb2
 
 env = GymCraftEnv("entity-uuid-here")
@@ -178,10 +180,13 @@ observation, info = env.reset(options={
     "max_actions_per_step": 9,
 })
 
+if observation.HasField("self"):
+    print(observation.self.health)
+
 observation, reward, terminated, truncated, info = env.step({
     "timeout_seconds": 0.0,
     "actions": [
-        {"component_id": "gymcraft:noop", "payload": noop_pb2.ProtoNoop()},
+        Action(noop=noop_pb2.ProtoNoop()),
     ],
 })
 

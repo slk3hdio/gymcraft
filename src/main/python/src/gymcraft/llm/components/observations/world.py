@@ -21,5 +21,4 @@ COMPONENT = ObservationComponent(
     component_id=OBS_WORLD,
     template="observation/world.j2",
     prepare=_prepare,
-    payload_type=ProtoWorldState,
 )

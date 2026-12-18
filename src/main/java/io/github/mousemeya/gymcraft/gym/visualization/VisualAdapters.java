@@ -1,6 +1,6 @@
 package io.github.mousemeya.gymcraft.gym.visualization;
 
-import com.google.protobuf.Any;
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import io.github.mousemeya.gymcraft.GymCraft;
 import io.github.mousemeya.gymcraft.gym.EnvManager;
 import io.github.mousemeya.gymcraft.gym.action.ActionState;
@@ -64,12 +64,12 @@ public final class VisualAdapters {
      * @return 有界前的图形列表，可能为空
      */
     public static List<VisualElement> action(Mob mob, ProtoMcAction action, ActionState state) {
-        var adapter = ACTIONS.get(action.getComponentId());
-        if (adapter == null || !action.hasPayload()) return List.of();
+        var adapter = ACTIONS.get(ComponentFields.actionId(action));
+        if (adapter == null) return List.of();
         try {
-            return adapter.create(mob, action.getPayload(), state);
+            return adapter.create(mob, action, state);
         } catch (Exception error) {
-            warn(action.getComponentId(), error);
+            warn(ComponentFields.actionId(action), error);
             return List.of();
         }
     }
@@ -85,11 +85,13 @@ public final class VisualAdapters {
      */
     public static List<VisualElement> observation(Mob mob, ProtoMcObservation observation) {
         var result = new ArrayList<VisualElement>();
-        observation.getComponentsMap().forEach((id, payload) -> {
+        observation.getAllFields().forEach((field, value) -> {
+            if (field.getNumber() == ProtoMcObservation.HEADER_FIELD_NUMBER) return;
+            String id = ComponentFields.id(field);
             var adapter = OBSERVATIONS.get(id);
             if (adapter != null) {
                 try {
-                    result.addAll(adapter.create(mob, payload));
+                    result.addAll(adapter.create(mob, observation));
                 } catch (Exception error) {
                     warn(id, error);
                 }
@@ -114,29 +116,28 @@ public final class VisualAdapters {
     private static void registerActions() {
         // 破坏/放置：目标方块线框 + 视线连线。
         registerAction("gymcraft:break_block", (mob, payload, state) -> {
-            var p = payload.unpack(ProtoBreakBlock.class);
+            var p = payload.getBreakBlock();
             return VisualGeometry.block(mob, "gymcraft:break_block", new Vec3(p.getX(), p.getY(), p.getZ()));
         });
         registerAction("gymcraft:set_block", (mob, payload, state) -> {
-            var p = payload.unpack(ProtoSetBlock.class);
+            var p = payload.getSetBlock();
             return VisualGeometry.block(mob, "gymcraft:set_block", new Vec3(p.getX(), p.getY(), p.getZ()));
         });
         // 寻路类：目标点 + 实际规划路径（无活动路径时退回目标点 + 视线连线）。
         // move_to/swim_to 目标点与 controller 一致修正到可站立面，避免画在边角或实心方块内部。
         registerAction("gymcraft:move_to", (mob, payload, state) -> {
-            var p = payload.unpack(ProtoMoveTo.class);
+            var p = payload.getMoveTo();
             return navigation(mob, "gymcraft:move_to", MobNavigationTask.surfaceTarget(mob.level(), p.getX(), p.getY(), p.getZ()).position());
         });
         registerAction("gymcraft:swim_to", (mob, payload, state) -> {
-            var p = payload.unpack(ProtoSwimTo.class);
+            var p = payload.getSwimTo();
             return navigation(mob, "gymcraft:swim_to", MobNavigationTask.surfaceTarget(mob.level(), p.getX(), p.getY(), p.getZ()).position());
         });
         registerAction("gymcraft:jump", (mob, payload, state) -> {
-            payload.unpack(ProtoJump.class);
             return arrow(mob, "gymcraft:jump", new Vec3(0, 1, 0));
         });
         registerAction("gymcraft:step_move", (mob, payload, state) -> {
-            var p = payload.unpack(ProtoStepMove.class);
+            var p = payload.getStepMove();
             // apply 前采样输入方向，终态复用该结果，避免 yaw_delta 被重复计算。
             double yaw = Math.toRadians(mob.getYRot() + p.getYawDelta());
             Vec3 direction = new Vec3(-Math.sin(yaw) * p.getForward() + Math.cos(yaw) * p.getStrafeRight(),
@@ -149,15 +150,15 @@ public final class VisualAdapters {
         // 攻击/拾取/设目标：目标实体框 + 连线（设目标支持 UUID 回退解析）；
         // 拾取在寻路接近期间同时绘制实际规划路径。
         registerAction("gymcraft:attack_once", (mob, payload, state) -> VisualGeometry.entity(mob, "gymcraft:attack_once",
-            mob.level().getEntity(payload.unpack(ProtoAttackOnce.class).getTargetEntityId()), false));
+            mob.level().getEntity(payload.getAttackOnce().getTargetEntityId()), false));
         registerAction("gymcraft:pick_up_item", (mob, payload, state) -> {
             var elements = new ArrayList<>(VisualGeometry.entity(mob, "gymcraft:pick_up_item",
-                mob.level().getEntity(payload.unpack(ProtoPickUpItem.class).getEntityId()), false));
+                mob.level().getEntity(payload.getPickUpItem().getEntityId()), false));
             elements.addAll(VisualGeometry.path("gymcraft:pick_up_item", mob, currentPath(mob, "gymcraft:pick_up_item")));
             return elements;
         });
         registerAction("gymcraft:set_attack_target", (mob, payload, state) -> {
-            var p = payload.unpack(ProtoSetAttackTarget.class);
+            var p = payload.getSetAttackTarget();
             // 网络 ID 优先；非生物目标或 ID 未命中时回退观测中的 UUID 解析。
             Entity target = p.getTargetEntityId() > 0 ? mob.level().getEntity(p.getTargetEntityId()) : null;
             if (!(target instanceof net.minecraft.world.entity.LivingEntity) && !p.getTargetUuid().isEmpty() && mob.level() instanceof ServerLevel level) {
@@ -167,7 +168,6 @@ public final class VisualAdapters {
         });
         // 丢出物品：从执行结果的 details 中读取新生成的掉落物实体 ID。
         registerAction("gymcraft:drop_item", (mob, payload, state) -> {
-            payload.unpack(ProtoDropItem.class);
             Object id = state.details().get("entity_id");
             return id instanceof Number number ? VisualGeometry.entity(mob, "gymcraft:drop_item",
                 mob.level().getEntity(number.intValue()), false) : List.of();
@@ -175,8 +175,8 @@ public final class VisualAdapters {
     }
 
     /** @param mob Agent @param payload 注视参数 @param state 已有状态 @return 注视目标和眼睛连线 */
-    private static List<VisualElement> lookAt(Mob mob, Any payload, ActionState state) throws Exception {
-        var p = payload.unpack(ProtoLookAt.class);
+    private static List<VisualElement> lookAt(Mob mob, ProtoMcAction payload, ActionState state) throws Exception {
+        var p = payload.getLookAt();
         return switch (p.getTargetCase()) {
             case BLOCK -> VisualGeometry.block(mob, "gymcraft:look_at", new Vec3(p.getBlock().getX(), p.getBlock().getY(), p.getBlock().getZ()));
             case ENTITY -> {
@@ -189,8 +189,8 @@ public final class VisualAdapters {
     }
 
     /** @param mob Agent @param payload 菜单参数 @param state 已有状态 @return 菜单目标标记 */
-    private static List<VisualElement> openMenu(Mob mob, Any payload, ActionState state) throws Exception {
-        var p = payload.unpack(ProtoOpenMenu.class);
+    private static List<VisualElement> openMenu(Mob mob, ProtoMcAction payload, ActionState state) throws Exception {
+        var p = payload.getOpenMenu();
         return switch (p.getTargetCase()) {
             case BLOCK -> VisualGeometry.block(mob, "gymcraft:open_menu", new Vec3(p.getBlock().getX(), p.getBlock().getY(), p.getBlock().getZ()));
             case ENTITY -> VisualGeometry.entity(mob, "gymcraft:open_menu", mob.level().getEntity(p.getEntity().getEntityId()), false);
@@ -200,8 +200,8 @@ public final class VisualAdapters {
     }
 
     /** @param mob Agent @param payload 使用参数 @param state 已有状态 @return 使用目标标记 */
-    private static List<VisualElement> useItem(Mob mob, Any payload, ActionState state) throws Exception {
-        var p = payload.unpack(ProtoUseItem.class);
+    private static List<VisualElement> useItem(Mob mob, ProtoMcAction payload, ActionState state) throws Exception {
+        var p = payload.getUseItem();
         return switch (p.getTargetCase()) {
             case BLOCK -> VisualGeometry.block(mob, "gymcraft:use_item", new Vec3(p.getBlock().getX(), p.getBlock().getY(), p.getBlock().getZ()));
             case ENTITY -> VisualGeometry.entity(mob, "gymcraft:use_item", mob.level().getEntity(p.getEntity().getEntityId()), false);
@@ -258,11 +258,11 @@ public final class VisualAdapters {
      * 可视化与 RL 看到的数据一致。</p>
      */
     private static void registerObservations() {
-        registerObservation("gymcraft:nearby_blocks", (mob, p) -> blocks("gymcraft:nearby_blocks", p.unpack(ProtoNearbyBlocks.class).getBlocksList()));
-        registerObservation("gymcraft:interesting_blocks", (mob, p) -> blocks("gymcraft:interesting_blocks", p.unpack(ProtoInterestingBlocks.class).getBlocksList()));
+        registerObservation("gymcraft:nearby_blocks", (mob, p) -> blocks("gymcraft:nearby_blocks", p.getNearbyBlocks().getBlocksList()));
+        registerObservation("gymcraft:interesting_blocks", (mob, p) -> blocks("gymcraft:interesting_blocks", p.getInterestingBlocks().getBlocksList()));
         registerObservation("gymcraft:nearby_entities", (mob, payload) -> {
             var result = new ArrayList<VisualElement>();
-            for (var e : payload.unpack(ProtoNearbyEntities.class).getEntitiesList()) {
+            for (var e : payload.getNearbyEntities().getEntitiesList()) {
                 result.add(VisualGeometry.observedEntity(mob, "gymcraft:nearby_entities", e.getEntityId(), e.getUuid(),
                     new Vec3(e.getX(), e.getY(), e.getZ()), e.getEntityType()));
             }
@@ -270,7 +270,7 @@ public final class VisualAdapters {
         });
         registerObservation("gymcraft:nearby_items", (mob, payload) -> {
             var result = new ArrayList<VisualElement>();
-            for (var e : payload.unpack(ProtoNearbyItems.class).getItemsList()) {
+            for (var e : payload.getNearbyItems().getItemsList()) {
                 result.add(VisualGeometry.observedEntity(mob, "gymcraft:nearby_items", e.getEntityId(), e.getUuid(),
                     new Vec3(e.getX(), e.getY(), e.getZ()), "item #" + e.getEntityId()));
             }
@@ -278,7 +278,7 @@ public final class VisualAdapters {
         });
         // 自身的位置、朝向和速度都来自同一份快照，不从当前实体反推。
         registerObservation("gymcraft:self", (mob, payload) -> {
-            var p = payload.unpack(ProtoSelfState.class);
+            var p = payload.getSelf();
             Vec3 position = new Vec3(p.getX(), p.getY(), p.getZ());
             return List.of(VisualGeometry.shape("gymcraft:self", true, VisualElement.Shape.POINT, position, position, "self"),
                 VisualGeometry.shape("gymcraft:self", true, VisualElement.Shape.ARROW, position,
@@ -288,7 +288,7 @@ public final class VisualAdapters {
         });
         registerObservation("gymcraft:world", (mob, payload) -> {
             var result = new ArrayList<VisualElement>();
-            for (var structure : payload.unpack(ProtoWorldState.class).getStructuresList()) {
+            for (var structure : payload.getWorld().getStructuresList()) {
                 Vec3 position = new Vec3(structure.getX(), structure.getY(), structure.getZ());
                 result.add(VisualGeometry.shape("gymcraft:world", true, VisualElement.Shape.POINT, position, position, structure.getStructureId()));
             }

@@ -12,18 +12,18 @@
 from gymcraft.gym.action.components.use_item_pb2 import (
     ProtoUseItem, ProtoUseItemBlockTarget, ProtoUseItemEntityTarget,
 )
-from gymcraft.types import ACTION_USE_ITEM
+from gymcraft import Action
 
 # 使用主手物品；食物、药水等待消费完成。
-action = {"component_id": ACTION_USE_ITEM, "payload": ProtoUseItem()}
+action = Action(use_item=ProtoUseItem())
 # 使用主手物品作用于方块。
-action = {"component_id": ACTION_USE_ITEM, "payload": ProtoUseItem(
+action = Action(use_item=ProtoUseItem(
     block=ProtoUseItemBlockTarget(x=10, y=64, z=20),
-)}
+))
 # 使用主手物品作用于实体。
-action = {"component_id": ACTION_USE_ITEM, "payload": ProtoUseItem(
+action = Action(use_item=ProtoUseItem(
     entity=ProtoUseItemEntityTarget(entity_id=42),
-)}
+))
 ```
 
 LLM DSL 支持：

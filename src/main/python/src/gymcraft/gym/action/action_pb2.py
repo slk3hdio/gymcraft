@@ -22,10 +22,30 @@ _runtime_version.ValidateProtobufRuntimeVersion(
 _sym_db = _symbol_database.Default()
 
 
-from google.protobuf import any_pb2 as google_dot_protobuf_dot_any__pb2
+from gymcraft.gym.action.components import attack_once_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_attack__once__pb2
+from gymcraft.gym.action.components import break_block_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_break__block__pb2
+from gymcraft.gym.action.components import click_menu_button_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_click__menu__button__pb2
+from gymcraft.gym.action.components import close_menu_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_close__menu__pb2
+from gymcraft.gym.action.components import drop_item_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_drop__item__pb2
+from gymcraft.gym.action.components import jump_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_jump__pb2
+from gymcraft.gym.action.components import look_at_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_look__at__pb2
+from gymcraft.gym.action.components import move_menu_item_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_move__menu__item__pb2
+from gymcraft.gym.action.components import move_to_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_move__to__pb2
+from gymcraft.gym.action.components import noop_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_noop__pb2
+from gymcraft.gym.action.components import open_menu_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_open__menu__pb2
+from gymcraft.gym.action.components import pick_up_item_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_pick__up__item__pb2
+from gymcraft.gym.action.components import respawn_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_respawn__pb2
+from gymcraft.gym.action.components import send_chat_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_send__chat__pb2
+from gymcraft.gym.action.components import set_attack_target_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_set__attack__target__pb2
+from gymcraft.gym.action.components import set_block_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_set__block__pb2
+from gymcraft.gym.action.components import step_move_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_step__move__pb2
+from gymcraft.gym.action.components import swim_to_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_swim__to__pb2
+from gymcraft.gym.action.components import update_interesting_blocks_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_update__interesting__blocks__pb2
+from gymcraft.gym.action.components import use_item_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_use__item__pb2
+from gymcraft.gym.action.components import wait_player_message_pb2 as gymcraft_dot_gym_dot_action_dot_components_dot_wait__player__message__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n gymcraft/gym/action/action.proto\x12\x13gymcraft.gym.action\x1a\x19google/protobuf/any.proto\"u\n\rProtoMcAction\x12\x14\n\x0c\x63omponent_id\x18\x03 \x01(\t\x12%\n\x07payload\x18\x04 \x01(\x0b\x32\x14.google.protobuf.AnyJ\x04\x08\x01\x10\x02J\x04\x08\x02\x10\x03R\ncomponentsR\x0ftimeout_secondsB>\n-io.github.mousemeya.gymcraft.gym.action.protoB\x0b\x41\x63tionProtoP\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n gymcraft/gym/action/action.proto\x12\x13gymcraft.gym.action\x1a\x30gymcraft/gym/action/components/attack_once.proto\x1a\x30gymcraft/gym/action/components/break_block.proto\x1a\x36gymcraft/gym/action/components/click_menu_button.proto\x1a/gymcraft/gym/action/components/close_menu.proto\x1a.gymcraft/gym/action/components/drop_item.proto\x1a)gymcraft/gym/action/components/jump.proto\x1a,gymcraft/gym/action/components/look_at.proto\x1a\x33gymcraft/gym/action/components/move_menu_item.proto\x1a,gymcraft/gym/action/components/move_to.proto\x1a)gymcraft/gym/action/components/noop.proto\x1a.gymcraft/gym/action/components/open_menu.proto\x1a\x31gymcraft/gym/action/components/pick_up_item.proto\x1a,gymcraft/gym/action/components/respawn.proto\x1a.gymcraft/gym/action/components/send_chat.proto\x1a\x36gymcraft/gym/action/components/set_attack_target.proto\x1a.gymcraft/gym/action/components/set_block.proto\x1a.gymcraft/gym/action/components/step_move.proto\x1a,gymcraft/gym/action/components/swim_to.proto\x1a>gymcraft/gym/action/components/update_interesting_blocks.proto\x1a-gymcraft/gym/action/components/use_item.proto\x1a\x38gymcraft/gym/action/components/wait_player_message.proto\"\xc3\n\n\rProtoMcAction\x12\x33\n\x07move_to\x18\x05 \x01(\x0b\x32 .gymcraft.gym.action.ProtoMoveToH\x00\x12\x33\n\x07swim_to\x18\x06 \x01(\x0b\x32 .gymcraft.gym.action.ProtoSwimToH\x00\x12\x37\n\tstep_move\x18\x07 \x01(\x0b\x32\".gymcraft.gym.action.ProtoStepMoveH\x00\x12\x33\n\x07look_at\x18\x08 \x01(\x0b\x32 .gymcraft.gym.action.ProtoLookAtH\x00\x12\x46\n\x11set_attack_target\x18\t \x01(\x0b\x32).gymcraft.gym.action.ProtoSetAttackTargetH\x00\x12;\n\x0b\x62reak_block\x18\n \x01(\x0b\x32$.gymcraft.gym.action.ProtoBreakBlockH\x00\x12\x37\n\tset_block\x18\x0b \x01(\x0b\x32\".gymcraft.gym.action.ProtoSetBlockH\x00\x12;\n\x0b\x61ttack_once\x18\x0c \x01(\x0b\x32$.gymcraft.gym.action.ProtoAttackOnceH\x00\x12.\n\x04noop\x18\r \x01(\x0b\x32\x1e.gymcraft.gym.action.ProtoNoopH\x00\x12.\n\x04jump\x18\x0e \x01(\x0b\x32\x1e.gymcraft.gym.action.ProtoJumpH\x00\x12\x37\n\topen_menu\x18\x0f \x01(\x0b\x32\".gymcraft.gym.action.ProtoOpenMenuH\x00\x12\x39\n\nclose_menu\x18\x10 \x01(\x0b\x32#.gymcraft.gym.action.ProtoCloseMenuH\x00\x12@\n\x0emove_menu_item\x18\x11 \x01(\x0b\x32&.gymcraft.gym.action.ProtoMoveMenuItemH\x00\x12\x46\n\x11\x63lick_menu_button\x18\x12 \x01(\x0b\x32).gymcraft.gym.action.ProtoClickMenuButtonH\x00\x12<\n\x0cpick_up_item\x18\x13 \x01(\x0b\x32$.gymcraft.gym.action.ProtoPickUpItemH\x00\x12\x37\n\tdrop_item\x18\x14 \x01(\x0b\x32\".gymcraft.gym.action.ProtoDropItemH\x00\x12\x35\n\x08use_item\x18\x15 \x01(\x0b\x32!.gymcraft.gym.action.ProtoUseItemH\x00\x12V\n\x19update_interesting_blocks\x18\x16 \x01(\x0b\x32\x31.gymcraft.gym.action.ProtoUpdateInterestingBlocksH\x00\x12\x37\n\tsend_chat\x18\x17 \x01(\x0b\x32\".gymcraft.gym.action.ProtoSendChatH\x00\x12J\n\x13wait_player_message\x18\x18 \x01(\x0b\x32+.gymcraft.gym.action.ProtoWaitPlayerMessageH\x00\x12\x34\n\x07respawn\x18\x19 \x01(\x0b\x32!.gymcraft.gym.action.ProtoRespawnH\x00\x42\x06\n\x04kindJ\x04\x08\x01\x10\x05R\ncomponentsR\x0ftimeout_secondsR\x0c\x63omponent_idR\x07payloadB>\n-io.github.mousemeya.gymcraft.gym.action.protoB\x0b\x41\x63tionProtoP\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,6 +53,6 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'gymcraft.gym.action.action_
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n-io.github.mousemeya.gymcraft.gym.action.protoB\013ActionProtoP\001'
-  _globals['_PROTOMCACTION']._serialized_start=84
-  _globals['_PROTOMCACTION']._serialized_end=201
+  _globals['_PROTOMCACTION']._serialized_start=1102
+  _globals['_PROTOMCACTION']._serialized_end=2449
 # @@protoc_insertion_point(module_scope)

@@ -31,18 +31,17 @@ from gymcraft.types import (
     ACTION_SET_BLOCK,
     ActionBatch,
     OBS_NEARBY_BLOCKS,
-    OBS_SELF,
 )
 
 Pos = tuple[int, int, int]
 
 
 def unpack_self(obs: Any) -> self_pb2.ProtoSelfState:
-    return cast(self_pb2.ProtoSelfState, obs[OBS_SELF])
+    return cast(self_pb2.ProtoSelfState, obs.self)
 
 
 def unpack_nearby_blocks(obs: Any) -> nearby_blocks_pb2.ProtoNearbyBlocks:
-    return cast(nearby_blocks_pb2.ProtoNearbyBlocks, obs[OBS_NEARBY_BLOCKS])
+    return cast(nearby_blocks_pb2.ProtoNearbyBlocks, obs.nearby_blocks)
 
 
 def eye_distance(self_state: self_pb2.ProtoSelfState, pos: Pos) -> float:
@@ -61,7 +60,7 @@ def overlaps_self(self_state: self_pb2.ProtoSelfState, pos: Pos) -> bool:
 
 
 def print_header(prefix: str, obs: Any, info: dict[str, Any] | None = None) -> None:
-    header = obs["header"]
+    header = obs.header
     status = header.last_action_status or "(none)"
     desc = header.last_action_description or "(none)"
     print(f"{prefix} header=[{status}] {desc}")
@@ -132,7 +131,7 @@ def step_and_print(env: GymCraftEnv, label: str, action: ActionBatch) -> tuple[A
     obs, reward, terminated, truncated, info = env.step(action)
     print(f"{label} reward={reward:+.3f} term={terminated} trunc={truncated}")
     print_header(label, obs, info)
-    return obs, obs["header"].last_action_status == "COMPLETED"
+    return obs, obs.header.last_action_status == "COMPLETED"
 
 
 def main() -> None:

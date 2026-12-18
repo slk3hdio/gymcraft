@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
-import com.google.protobuf.InvalidProtocolBufferException;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -217,9 +216,11 @@ public final class MiningEnv extends AbstractMcEnv {
      * @return 本 step 的不可变评估
      */
     private StepEvaluation evaluateStep(ProtoMcObservation observation) {
-        ProtoMenuObservation inventory = component(
-            observation, "gymcraft:menu", ProtoMenuObservation.class);
-        ProtoSelfState self = component(observation, "gymcraft:self", ProtoSelfState.class);
+        if (!observation.hasMenu() || !observation.hasSelf()) {
+            throw new IllegalStateException("Mining requires both menu and self observations");
+        }
+        ProtoMenuObservation inventory = observation.getMenu();
+        ProtoSelfState self = observation.getSelf();
         double reward = 0.0;
         reward += this.completeIfPresent(Milestone.LOG, inventoryContains(inventory, LOG_ITEM_IDS));
         reward += this.completeIfPresent(Milestone.CRAFTING_TABLE,
@@ -336,20 +337,6 @@ public final class MiningEnv extends AbstractMcEnv {
         return inventory.getSlotsList().stream()
             .filter(slot -> slot.hasItem())
             .anyMatch(slot -> itemIds.contains(slot.getItem().getItemId()));
-    }
-
-    /** 解包本环境必需的观测组件；缺失或类型错误时使本次 step 明确失败。 */
-    private static <T extends com.google.protobuf.Message> T component(
-            ProtoMcObservation observation, String componentId, Class<T> type) {
-        var packed = observation.getComponentsMap().get(componentId);
-        if (packed == null) {
-            throw new IllegalStateException("Missing observation component: " + componentId);
-        }
-        try {
-            return packed.unpack(type);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("Invalid observation component: " + componentId, error);
-        }
     }
 
     /**

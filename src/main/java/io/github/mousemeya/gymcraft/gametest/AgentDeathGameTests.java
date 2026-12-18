@@ -3,8 +3,6 @@ package io.github.mousemeya.gymcraft.gametest;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -53,8 +51,7 @@ public final class AgentDeathGameTests {
         // 先留出两个 tick，确保死亡发生时没有待完成动作，复现终端交互中的空闲死亡路径。
         helper.runAfterDelay(2, () -> {
             ProtoMcAction action = ProtoMcAction.newBuilder()
-                .setComponentId("gymcraft:noop")
-                .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+                .setNoop(ProtoNoop.getDefaultInstance())
                 .build();
             AtomicReference<StepResponse> response = new AtomicReference<>();
             AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -93,10 +90,9 @@ public final class AgentDeathGameTests {
         Mob target = spawnAgent(helper, EntityType.PIG, new BlockPos(5, 1, 2));
         TestEnv env = new TestEnv(mob);
         ProtoMcAction action = ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:set_attack_target")
-            .setPayload(Any.pack(ProtoSetAttackTarget.newBuilder()
+            .setSetAttackTarget(ProtoSetAttackTarget.newBuilder()
                 .setTargetEntityId(target.getId())
-                .build()))
+                .build())
             .build();
         AtomicReference<StepResponse> response = new AtomicReference<>();
         AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -191,8 +187,7 @@ public final class AgentDeathGameTests {
     /** @return 仅包含 noop 组件的动作。 */
     private static ProtoMcAction noopAction() {
         return ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:noop")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+            .setNoop(ProtoNoop.getDefaultInstance())
             .build();
     }
 

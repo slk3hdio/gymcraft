@@ -32,7 +32,7 @@ from gymcraft.gym.action.components.send_chat_pb2 import ProtoSendChat
 from gymcraft.gym.observation.components.chat_pb2 import ProtoRecentChat
 from gymcraft.gym.observation.components.world_pb2 import ProtoWorldState
 from gymcraft.client import single_action
-from gymcraft.types import ACTION_SEND_CHAT, OBS_CHAT, OBS_WORLD
+from gymcraft.types import ACTION_SEND_CHAT
 
 from e2e_support import E2ESuite, read_server_properties, write_report
 
@@ -76,19 +76,19 @@ class ChatWorldE2E(E2ESuite):
     def world(self) -> ProtoWorldState:
         """返回当前观测中的 world 组件。"""
         assert self.observation is not None
-        return self.observation[OBS_WORLD]
+        return self.observation.world
 
     def chat(self) -> ProtoRecentChat:
         """返回当前观测中的 chat 组件。"""
         assert self.observation is not None
-        return self.observation[OBS_CHAT]
+        return self.observation.chat
 
     def world_observation(self) -> None:
         """验证 world 组件字段与 RCON 独立查询、header 的一致性。"""
         self.noop()
         world = self.world()
         assert self.observation is not None
-        header_tick = int(self.observation["header"].game_tick)
+        header_tick = int(self.observation.header.game_tick)
         self.require(world.dimension == "minecraft:overworld", f"unexpected dimension {world.dimension}")
         self.require(
             world.day_time == header_tick,
@@ -166,7 +166,7 @@ class ChatWorldE2E(E2ESuite):
             # chat 条目的 game_tick 必须与 header/world 的世界 gameTime 同时钟：
             # 消息在 apply 阶段入栏，观测同刻构建，两者应严格相等。
             assert self.observation is not None
-            header_tick = int(self.observation["header"].game_tick)
+            header_tick = int(self.observation.header.game_tick)
             header_ticks.append(header_tick)
             self.require(
                 entry.game_tick == header_tick,

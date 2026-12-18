@@ -9,8 +9,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
 import com.mojang.authlib.GameProfile;
 
 import net.minecraft.core.BlockPos;
@@ -84,8 +82,7 @@ public final class PlayerSimGameTests {
             try {
                 env.reset(3, Map.of(AbstractMcEnv.DISABLE_VANILLA_AI_OPTION, true));
                 step.set(env.step(List.of(ProtoMcAction.newBuilder()
-                    .setComponentId("gymcraft:noop")
-                    .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+                    .setNoop(ProtoNoop.getDefaultInstance())
                     .build()), 0.0F));
                 tested.complete(null);
             } catch (Throwable error) {
@@ -164,16 +161,13 @@ public final class PlayerSimGameTests {
     }
 
     /**
-     * 解包 step 响应中的自身状态观测组件。
+     * 读取 step 响应中的自身状态观测组件。
      *
      * @param response step 响应
      * @return 自身状态观测
      */
     private static ProtoSelfState unpackSelf(StepResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow("gymcraft:self").unpack(ProtoSelfState.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack self observation", error);
-        }
+        if (!response.getObservation().hasSelf()) throw new AssertionError("Missing Self observation");
+        return response.getObservation().getSelf();
     }
 }

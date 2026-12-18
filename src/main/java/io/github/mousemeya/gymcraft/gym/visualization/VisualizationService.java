@@ -1,5 +1,6 @@
 package io.github.mousemeya.gymcraft.gym.visualization;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import io.github.mousemeya.gymcraft.GymCraft;
 import io.github.mousemeya.gymcraft.gym.EnvManager;
 import io.github.mousemeya.gymcraft.gym.action.ActionState;
@@ -14,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -181,15 +183,24 @@ public final class VisualizationService {
      * 玩家同维度时校验（跨维度的欧氏距离无意义，此时客户端也不渲染世界图形）。</p>
      *
      * @param subscription 待检查订阅
+     * @param source 产生动作或观测的实体，定期清扫时为空
      * @return 当前实体；玩家侧/环境侧失效时为 null（onTick 立即回收），
      *         实体暂缺（等待重召唤）时也为 null（onTick 按宽限期回收）
      */
-    private static Mob validMob(Subscription subscription) {
+    private static Mob validMob(Subscription subscription, @Nullable Mob source) {
+        if (missingTerminal(subscription)) return null;
         ServerPlayer player = subscription.player;
-        if (player.hasDisconnected() || !permitted(player)
-            || EnvManager.get(subscription.agent).orElse(null) != subscription.env) return null;
-        var entity = ((ServerLevel) player.level()).getEntityInAnyDimension(subscription.agent);
-        if (!(entity instanceof Mob mob)) return null;
+        Mob mob;
+        if (source != null && subscription.env instanceof AbstractMcEnv env) {
+            // 跨维度重绑后，目标区块可能还未将实体加入查询索引。
+            // 此时服务端仍可推进动作，直接按运行时实例校验帧来源，拒绝旧实例。
+            if (source.isRemoved() || !env.isCurrentAgent(source)) return null;
+            mob = source;
+        } else {
+            var entity = ((ServerLevel) player.level()).getEntityInAnyDimension(subscription.agent);
+            if (!(entity instanceof Mob found)) return null;
+            mob = found;
+        }
         if (mob.level() == player.level() && mob.distanceToSqr(player) > 128 * 128) return null;
         return mob;
     }
@@ -204,7 +215,7 @@ public final class VisualizationService {
      * @return 当前是否存在有效观察者
      */
     private static boolean watched(Mob mob) {
-        return SUBSCRIPTIONS.values().stream().anyMatch(s -> s.agent.equals(mob.getUUID()) && validMob(s) == mob);
+        return SUBSCRIPTIONS.values().stream().anyMatch(s -> s.agent.equals(mob.getUUID()) && validMob(s, mob) == mob);
     }
 
     /**
@@ -248,14 +259,14 @@ public final class VisualizationService {
         if (!force && !state.isTerminal() && tick - active.lastTick() < 2) return;
         // 瞬时动作复用执行前几何；丢出物品必须读取执行结果中的新实体 ID。
         List<VisualElement> elements = active.before();
-        if (!state.isTerminal() || action.getComponentId().equals("gymcraft:drop_item")) {
+        if (!state.isTerminal() || ComponentFields.actionId(action).equals("gymcraft:drop_item")) {
             List<VisualElement> updated = VisualAdapters.action(mob, action, state);
             if (!updated.isEmpty()) elements = updated;
         }
         elements = elements.stream().map(e -> e.withStatus(state.status().name())).toList();
         for (Subscription subscription : SUBSCRIPTIONS.values()) {
-            if (subscription.agent.equals(mob.getUUID()) && validMob(subscription) == mob) {
-                send(subscription, VisualFrame.Kind.ACTION, active.id(), action.getComponentId(),
+            if (subscription.agent.equals(mob.getUUID()) && validMob(subscription, mob) == mob) {
+                send(subscription, VisualFrame.Kind.ACTION, active.id(), ComponentFields.actionId(action),
                     state.status().name(), state.description(), elements, mob);
             }
         }
@@ -277,7 +288,7 @@ public final class VisualizationService {
         if (!watched(mob)) return;
         var elements = VisualAdapters.observation(mob, observation);
         for (Subscription subscription : SUBSCRIPTIONS.values()) {
-            if (subscription.agent.equals(mob.getUUID()) && validMob(subscription) == mob) {
+            if (subscription.agent.equals(mob.getUUID()) && validMob(subscription, mob) == mob) {
                 send(subscription, VisualFrame.Kind.OBSERVATION, 0, "", "", "", elements, mob);
             }
         }
@@ -384,7 +395,7 @@ public final class VisualizationService {
             var iterator = SUBSCRIPTIONS.values().iterator();
             while (iterator.hasNext()) {
                 Subscription s = iterator.next();
-                if (validMob(s) != null) {
+                if (validMob(s, null) != null) {
                     s.missingTicks = 0;
                     continue;
                 }

@@ -1,6 +1,5 @@
 package io.github.mousemeya.gymcraft.gametest;
 
-import com.google.protobuf.Any;
 import io.github.mousemeya.gymcraft.gym.action.proto.ProtoMcAction;
 import io.github.mousemeya.gymcraft.gym.action.proto.ProtoSetAttackTarget;
 import io.github.mousemeya.gymcraft.gym.env.AbstractMcEnv;
@@ -37,10 +36,9 @@ public final class ActionTimeoutGameTests {
         Mob target = spawnAgent(helper, EntityType.PIG, new BlockPos(5, 1, 5));
         var env = new TimeoutTestEnv(mob);
         ProtoMcAction action = ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:set_attack_target")
-            .setPayload(Any.pack(ProtoSetAttackTarget.newBuilder()
+            .setSetAttackTarget(ProtoSetAttackTarget.newBuilder()
                 .setTargetEntityId(target.getId())
-                .build()))
+                .build())
             .build();
         var response = new AtomicReference<StepResponse>();
         var failure = new AtomicReference<Throwable>();

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from contextlib import suppress
 from types import TracebackType
 from typing import Any, Self
 
@@ -14,6 +15,7 @@ from gymcraft.config import DEFAULT_ADDRESS, GymCraftConfig
 from gymcraft.gym.rpc.env_service_pb2 import (
     CloseSessionRequest,
     ConnectRequest,
+    TYPED_COMPONENTS,
     ListEnvironmentsRequest,
     ResetRequest,
     ResetResponse,
@@ -21,7 +23,7 @@ from gymcraft.gym.rpc.env_service_pb2 import (
 )
 from gymcraft.gym.rpc.env_service_pb2_grpc import GymEnvServiceStub
 from gymcraft.gym.space.space_spec_pb2 import ProtoComponentSpaceSet
-from gymcraft.types import ActionBatch, Observation
+from gymcraft.types import Observation, StepInput
 
 
 class AsyncGymCraftEnv:
@@ -70,7 +72,12 @@ class AsyncGymCraftEnv:
         """创建异步客户端并等待 Connect 完成；失败时释放已创建的 channel。"""
         env = cls(config, entity_uuid, address=address)
         try:
-            response = await env.stub.Connect(ConnectRequest(entity_uuid=env.entity_uuid))
+            response = await env.stub.Connect(ConnectRequest(entity_uuid=env.entity_uuid, protocol_version=TYPED_COMPONENTS))
+            if response.protocol_version != TYPED_COMPONENTS:
+                if response.session_id:
+                    with suppress(aio.AioRpcError):
+                        await env.stub.CloseSession(CloseSessionRequest(session_id=response.session_id))
+                raise RuntimeError("GymCraft 协议版本不匹配，请同步更新服务端和客户端")
         except BaseException:
             await env.channel.close()
             raise
@@ -87,7 +94,7 @@ class AsyncGymCraftEnv:
         seed: int | None = None,
         options: Mapping[str, Any] | None = None,
     ) -> tuple[Observation, dict[str, Any]]:
-        """异步重置环境，返回解包观测与 info 字典。"""
+        """异步重置环境，返回强类型观测与 info 字典。"""
         request = ResetRequest(session_id=self._require_session())
         if seed is not None:
             request.seed = seed
@@ -96,7 +103,7 @@ class AsyncGymCraftEnv:
         assert isinstance(response, ResetResponse)
         return unpack_observation(response.observation), MessageToDict(response.info)
 
-    async def step(self, action: ActionBatch) -> tuple[Observation, float, bool, bool, dict[str, Any]]:
+    async def step(self, action: StepInput) -> tuple[Observation, float, bool, bool, dict[str, Any]]:
         """异步执行有序动作批次并返回 Gymnasium 风格五元组。"""
         request = make_step_request(self._require_session(), action)
         response = await self.stub.Step(request)

@@ -19,9 +19,9 @@ from google.protobuf.json_format import MessageToDict
 from mcrcon import MCRcon  # type: ignore[import-untyped]
 
 from gymcraft.client import GymCraftEnv, make_step_request, unpack_observation
-from gymcraft.gym.rpc.env_service_pb2 import ResetRequest, ResetResponse, StepRequest, StepResponse
+from gymcraft.gym.rpc.env_service_pb2 import ResetRequest, ResetResponse, StepResponse
 from gymcraft.llm import ActionParser, encode_action_batch
-from gymcraft.types import Observation, OBS_MENU, OBS_SELF
+from gymcraft.types import Observation
 
 
 class ResupplyE2E:
@@ -35,7 +35,7 @@ class ResupplyE2E:
         self.entity_uuid = ""
         self.env: GymCraftEnv | None = None
         self.parser = ActionParser()
-        self.observation: Observation = cast(Observation, {})
+        self.observation: Observation = Observation()
         self.steps: list[dict[str, Any]] = []
         self.cases: list[dict[str, Any]] = []
 
@@ -79,13 +79,13 @@ class ResupplyE2E:
         assert self.env is not None
         response = cast(ResetResponse, self.env.stub.Reset(ResetRequest(session_id=self.env.session_id), timeout=30))
         self.observation = unpack_observation(response.observation)
-        self.entity_uuid = self.observation[OBS_SELF].uuid
+        self.entity_uuid = self.observation.self.uuid
 
     def step(self, command: str, expected: str | None = "COMPLETED") -> dict[str, Any]:
         """解析真实 DSL 后经 gRPC Step 发送，可选验证返回状态。"""
         assert self.env is not None
         action = encode_action_batch(self.parser.parse(f"```gymcraft-action\n{command}\n```").batch)
-        tick_before = self.observation["header"].game_tick
+        tick_before = self.observation.header.game_tick
         response = cast(StepResponse, self.env.stub.Step(
             make_step_request(self.env.session_id, action), timeout=30,
         ))
@@ -103,7 +103,7 @@ class ResupplyE2E:
     def dump_supplies(self, label: str) -> dict[int, tuple[str, int]]:
         """经菜单观测读取实际物资分布，返回 {slot_id: (item_id, count)}。"""
         self.step("/open_menu self")
-        menu = self.observation[OBS_MENU]
+        menu = self.observation.menu
         self.require(menu.open, "menu unexpectedly closed")
         supplies = {slot.slot_id: (slot.item.item_id, slot.item.count)
                     for slot in menu.slots if slot.item.count > 0}

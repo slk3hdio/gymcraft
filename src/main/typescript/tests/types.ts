@@ -25,3 +25,7 @@ actions.closeMenu({ sessionId: 42 });
 env.entityUuid = "another";
 // @ts-expect-error Struct 不能表示 bigint
 env.reset({ options: { game_tick: 1n } });
+// @ts-expect-error 未选择分支的动作不能提交
+env.step({ kind: undefined });
+// @ts-expect-error 动作分支与消息名必须一致
+env.step({ kind: { $case: "jump", noop: {} } });

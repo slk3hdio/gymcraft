@@ -40,8 +40,8 @@ class UseItemTests(unittest.TestCase):
                 command = f"/use_item {suffix}".rstrip()
                 batch = ActionParser().parse(f"```gymcraft-action\n{command}\n```").batch
                 encoded = encode_action_batch(batch)
-                self.assertEqual(ACTION_USE_ITEM, encoded["actions"][0]["component_id"])
-                payload = encoded["actions"][0]["payload"]
+                self.assertEqual("use_item", encoded["actions"][0].WhichOneof("kind"))
+                payload = encoded["actions"][0].use_item
                 decoded = ProtoUseItem.FromString(payload.SerializeToString())
                 self.assertEqual(target, decoded.WhichOneof("target"))
                 if target == "block":

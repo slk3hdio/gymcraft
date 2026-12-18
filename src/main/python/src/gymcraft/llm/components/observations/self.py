@@ -6,7 +6,6 @@ from typing import Any
 
 from google.protobuf.message import Message as ProtoMessage
 
-from gymcraft.gym.observation.components.self_pb2 import ProtoSelfState
 from gymcraft.llm.components.base import ObservationComponent
 from gymcraft.types import OBS_SELF
 
@@ -20,5 +19,4 @@ COMPONENT = ObservationComponent(
     component_id=OBS_SELF,
     template="observation/self.j2",
     prepare=_prepare,
-    payload_type=ProtoSelfState,
 )
