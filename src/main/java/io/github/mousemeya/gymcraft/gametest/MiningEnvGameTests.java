@@ -1,5 +1,6 @@
 package io.github.mousemeya.gymcraft.gametest;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertEquals;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertTrue;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.infoJson;
@@ -10,7 +11,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
 import com.google.protobuf.Message;
 
 import net.minecraft.core.BlockPos;
@@ -32,7 +32,7 @@ import io.github.mousemeya.gymcraft.gym.action.proto.ProtoSelfMenuTarget;
 import io.github.mousemeya.gymcraft.gym.rpc.proto.StepResponse;
 
 /**
- * 单区块采矿环境（gymcraft:mining）的里程碑奖励与步数截断测试。
+ * 单区块采矿环境（gymcraft:mining）的组件空间、里程碑奖励与步数截断测试。
  * <p>
  * 用例采用无场景 attach 挂载（mining 无内置场景资产）：直接在 reset 后的当前 Mob
  * 主手槽注入里程碑物品，经 noop step 触发评估，断言一次性奖励、阶段与终态字段。
@@ -42,6 +42,26 @@ import io.github.mousemeya.gymcraft.gym.rpc.proto.StepResponse;
 public final class MiningEnvGameTests {
     /** 禁止实例化仅包含静态 GameTest 的工具类。 */
     private MiningEnvGameTests() {
+    }
+
+    /**
+     * 验证采矿环境向客户端声明游泳和查看动作，并省略世界观测。
+     *
+     * @param helper GameTest 辅助对象
+     */
+    public static void componentSpaces(GameTestHelper helper) {
+        Mob agent = MenuGameTestSupport.spawnAgent(helper, EntityType.HUSK, new BlockPos(5, 1, 5));
+        McEnv env = EnvManager.attach("gymcraft:mining", agent);
+        try {
+            var actions = env.getActionSpace().components();
+            assertTrue(helper, actions.containsKey("gymcraft:swim_to"), "mining must expose swim_to");
+            assertTrue(helper, actions.containsKey("gymcraft:look_at"), "mining must expose look_at");
+            assertTrue(helper, !env.getObservationSpace().components().containsKey("gymcraft:world"),
+                "mining must omit the world observation");
+            helper.succeed();
+        } finally {
+            EnvManager.close(agent.getUUID());
+        }
     }
 
     /**
@@ -195,8 +215,7 @@ public final class MiningEnvGameTests {
     /** 执行一个 protobuf 动作。 */
     private static StepResponse step(McEnv env, String componentId, Message payload) {
         ProtoMcAction action = ProtoMcAction.newBuilder()
-            .setComponentId(componentId)
-            .setPayload(Any.pack(payload))
+            .setField(ComponentFields.action(componentId, payload.getDescriptorForType()), payload)
             .build();
         return env.step(List.of(action), 0.0F);
     }

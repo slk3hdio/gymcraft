@@ -1,5 +1,6 @@
 package io.github.mousemeya.gymcraft.gametest;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertEquals;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertTrue;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.infoJson;
@@ -10,8 +11,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.CompletableFuture;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 
 import net.minecraft.core.BlockPos;
@@ -240,8 +239,7 @@ public final class IronMiningEnvGameTests {
      */
     private static StepResponse step(IronMiningEnv env, String componentId, Message payload) {
         ProtoMcAction action = ProtoMcAction.newBuilder()
-            .setComponentId(componentId)
-            .setPayload(Any.pack(payload))
+            .setField(ComponentFields.action(componentId, payload.getDescriptorForType()), payload)
             .build();
         return env.step(List.of(action), 0.0F);
     }
@@ -269,7 +267,7 @@ public final class IronMiningEnvGameTests {
      * @param env 任务环境
      * @return 菜单会话 ID
      */
-    private static long openSelf(IronMiningEnv env) throws InvalidProtocolBufferException {
+    private static long openSelf(IronMiningEnv env) {
         StepResponse response = step(env, "gymcraft:open_menu", ProtoOpenMenu.newBuilder()
             .setSelf(ProtoSelfMenuTarget.getDefaultInstance()).build());
         return menu(response).getSessionId();
@@ -282,7 +280,7 @@ public final class IronMiningEnvGameTests {
      * @param pos 工作台坐标
      * @return 菜单会话 ID
      */
-    private static long openBlock(IronMiningEnv env, BlockPos pos) throws InvalidProtocolBufferException {
+    private static long openBlock(IronMiningEnv env, BlockPos pos) {
         StepResponse response = step(env, "gymcraft:open_menu", ProtoOpenMenu.newBuilder()
             .setBlock(io.github.mousemeya.gymcraft.gym.action.proto.ProtoBlockMenuTarget.newBuilder()
                 .setX(pos.getX()).setY(pos.getY()).setZ(pos.getZ()))
@@ -348,23 +346,25 @@ public final class IronMiningEnvGameTests {
     }
 
     /**
-     * 解包 step 响应中的菜单观测。
+     * 读取 step 响应中的菜单观测。
      *
      * @param response step 响应
      * @return 菜单观测
      */
-    private static ProtoMenuObservation menu(StepResponse response) throws InvalidProtocolBufferException {
-        return response.getObservation().getComponentsOrThrow("gymcraft:menu").unpack(ProtoMenuObservation.class);
+    private static ProtoMenuObservation menu(StepResponse response) {
+        if (!response.getObservation().hasMenu()) throw new AssertionError("Missing Menu observation");
+        return response.getObservation().getMenu();
     }
 
     /**
-     * 解包 step 响应中的附近掉落物观测。
+     * 读取 step 响应中的附近掉落物观测。
      *
      * @param response step 响应
      * @return 附近掉落物观测
      */
-    private static ProtoNearbyItems nearbyItems(StepResponse response) throws InvalidProtocolBufferException {
-        return response.getObservation().getComponentsOrThrow("gymcraft:nearby_items").unpack(ProtoNearbyItems.class);
+    private static ProtoNearbyItems nearbyItems(StepResponse response) {
+        if (!response.getObservation().hasNearbyItems()) throw new AssertionError("Missing NearbyItems observation");
+        return response.getObservation().getNearbyItems();
     }
 
     /**

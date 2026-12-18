@@ -4,9 +4,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -63,8 +60,7 @@ public final class DimensionChangeGameTests {
             Thread.startVirtualThread(() -> {
                 try {
                     response.set(env.step(List.of(ProtoMcAction.newBuilder()
-                        .setComponentId("gymcraft:noop")
-                        .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+                        .setNoop(ProtoNoop.getDefaultInstance())
                         .build()), 0.0F));
                 } catch (Throwable error) {
                     failure.set(error);
@@ -85,13 +81,10 @@ public final class DimensionChangeGameTests {
                     assertEquals(helper, ModAttachments.AGENT_BACKPACK_SIZE,
                         AgentInventoryLayout.resolve(transferred).storageSlotCount(),
                         "agent backpack slots are unavailable after dimension change");
-                    ProtoSelfState self = step.getObservation().getComponentsMap()
-                        .get("gymcraft:self").unpack(ProtoSelfState.class);
+                    ProtoSelfState self = step.getObservation().getSelf();
                     assertEquals(helper, 0.5, self.getX(), "observation still uses the old entity x position");
                     assertEquals(helper, 0.5, self.getZ(), "observation still uses the old entity z position");
                     helper.succeed();
-                } catch (InvalidProtocolBufferException error) {
-                    throw new IllegalStateException("Cannot unpack self observation", error);
                 } finally {
                     EnvManager.close(agentUuid);
                     transferred.discard();

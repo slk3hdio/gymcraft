@@ -1,5 +1,6 @@
 package io.github.mousemeya.gymcraft.gym.runtime;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import io.github.mousemeya.gymcraft.gym.action.ActionApplyResult;
 import io.github.mousemeya.gymcraft.gym.action.ActionControlPolicy;
 import io.github.mousemeya.gymcraft.gym.action.ActionDispatcher;
@@ -182,7 +183,7 @@ final class ActionBatchExecutor {
             }
             ActionApplyResult result;
             try (var zone = Profiler.get()
-                .zone("action_apply_" + batch.activeAction.getComponentId())) {
+                .zone("action_apply_" + ComponentFields.actionId(batch.activeAction))) {
                 result = this.actionController.apply(batch.activeAction);
             }
             batch.activeState = result.initialState();
@@ -195,7 +196,7 @@ final class ActionBatchExecutor {
             this.activePolicy = result.policy();
             try (var zone = Profiler.get().zone("runtime_logging")) {
                 LOGGER.info("GymCraft runtime action applied entity={} index={} component={} status={}",
-                    this.mob.getUUID(), batch.nextIndex, batch.activeAction.getComponentId(), batch.activeState.status());
+                    this.mob.getUUID(), batch.nextIndex, ComponentFields.actionId(batch.activeAction), batch.activeState.status());
             }
         }
         this.applyControlPolicy();
@@ -254,7 +255,7 @@ final class ActionBatchExecutor {
             // 中断以强制推送终态，客户端立即显示灰色中断图形。
             VisualizationService.action(this.mob, batch.activeAction, ActionState.interrupted(description), true);
             batch.executed.add(new ExecutedAction(batch.nextIndex,
-                batch.activeAction.getComponentId(), ActionState.interrupted(description)));
+                ComponentFields.actionId(batch.activeAction), ActionState.interrupted(description)));
         }
         this.activePolicy.releaseFrom(this.mob);
         this.activePolicy = ActionControlPolicy.none();
@@ -310,7 +311,7 @@ final class ActionBatchExecutor {
                 "elapsed_ticks", batch.elapsedTicks
             ));
         }
-        try (var zone = Profiler.get().zone("action_tick_" + batch.activeAction.getComponentId())) {
+        try (var zone = Profiler.get().zone("action_tick_" + ComponentFields.actionId(batch.activeAction))) {
             return this.actionController.tick(batch.activeAction);
         }
     }
@@ -326,7 +327,7 @@ final class ActionBatchExecutor {
         // 终态强制推送；瞬时动作在服务端复用执行前几何，保证反馈不丢。
         VisualizationService.action(this.mob, action, state, true);
         int actionIndex = batch.nextIndex;
-        batch.executed.add(new ExecutedAction(actionIndex, action.getComponentId(), state));
+        batch.executed.add(new ExecutedAction(actionIndex, ComponentFields.actionId(action), state));
         this.activePolicy.releaseFrom(this.mob);
         this.activePolicy = ActionControlPolicy.none();
         batch.activeAction = null;

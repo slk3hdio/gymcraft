@@ -18,7 +18,7 @@ from typing import Any
 from gymcraft.client import GymCraftEnv, single_action
 from gymcraft.gym.action.components.noop_pb2 import ProtoNoop
 from gymcraft.llm import ActionParser, encode_action_batch
-from gymcraft.types import ACTION_NOOP, ActionBatch, Observation, OBS_SELF
+from gymcraft.types import ACTION_NOOP, ActionBatch, Observation
 
 # 生成环境实体与建立会话时等待 RCON 指令生效的通用超时（秒）。
 COMMAND_DEADLINE_SECONDS = 20.0
@@ -135,7 +135,7 @@ class E2ESuite:
     def self_state(self) -> Any:
         """当前观测中的 ``gymcraft:self`` 组件（ProtoSelfState 消息）。"""
         assert self.observation is not None
-        return self.observation[OBS_SELF]
+        return self.observation.self
 
     def send(self, action: ActionBatch, label: str, expected: str | None = "COMPLETED") -> dict[str, Any]:
         """发送原生 protobuf 动作，校验返回状态并刷新观测。
@@ -150,15 +150,15 @@ class E2ESuite:
         """
         env = self.env
         assert env is not None and self.observation is not None
-        tick_before = self.observation["header"].game_tick
+        tick_before = self.observation.header.game_tick
         obs, _reward, terminated, truncated, raw_info = env.step(action)
         self.require(not terminated and not truncated, f"environment ended during {label}")
         self.observation = obs
         result = {
             "label": label,
-            "status": obs["header"].last_action_status,
-            "description": obs["header"].last_action_description,
-            "elapsed_game_ticks": obs["header"].game_tick - tick_before,
+            "status": obs.header.last_action_status,
+            "description": obs.header.last_action_description,
+            "elapsed_game_ticks": obs.header.game_tick - tick_before,
             "info": raw_info,
         }
         self.results.append(result)

@@ -3,9 +3,6 @@ package io.github.mousemeya.gymcraft.gametest;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -117,34 +114,29 @@ public final class ObservationFeedbackGameTests {
     /** @return 仅包含 noop 组件的动作。 */
     private static ProtoMcAction noopAction() {
         return ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:noop")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+            .setNoop(ProtoNoop.getDefaultInstance())
             .build();
     }
 
     /** @return 仅包含 jump 组件的动作。 */
     private static ProtoMcAction jumpAction() {
         return ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:jump")
-            .setPayload(Any.pack(ProtoJump.getDefaultInstance()))
+            .setJump(ProtoJump.getDefaultInstance())
             .build();
     }
 
     /**
-     * 从观测中解包 self 组件。
+     * 从观测中读取 self 组件。
      *
      * @param helper GameTest 辅助对象
      * @param observation 当前观测
-     * @return 解包后的自身状态
+     * @return 自身状态
      */
     private static ProtoSelfState unpackSelf(GameTestHelper helper, ProtoMcObservation observation) {
-        Any packed = observation.getComponentsMap().get("gymcraft:self");
-        assertTrue(helper, packed != null, "observation must contain the gymcraft:self component");
-        try {
-            return packed.unpack(ProtoSelfState.class);
-        } catch (InvalidProtocolBufferException e) {
-            throw new AssertionError("failed to unpack gymcraft:self component", e);
-        }
+        assertTrue(helper, observation.hasSelf(), "observation must contain the gymcraft:self component");
+        assertTrue(helper, !observation.hasWorld(), "unconfigured world component must be absent");
+        assertEquals(helper, 2, observation.getHeader().getSchemaVersion(), "observation schema");
+        return observation.getSelf();
     }
 
     /**

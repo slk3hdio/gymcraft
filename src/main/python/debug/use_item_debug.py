@@ -21,9 +21,9 @@ from mcrcon import MCRcon  # type: ignore[import-untyped]
 
 from gymcraft.client import GymCraftEnv, make_step_request, single_action, unpack_observation
 from gymcraft.gym.action.components.use_item_pb2 import ProtoUseItem
-from gymcraft.gym.rpc.env_service_pb2 import ResetRequest, ResetResponse, StepRequest, StepResponse
+from gymcraft.gym.rpc.env_service_pb2 import ResetRequest, ResetResponse, StepResponse
 from gymcraft.llm import ActionParser, encode_action_batch
-from gymcraft.types import ACTION_USE_ITEM, ActionBatch, Observation, OBS_MENU, OBS_NEARBY_ENTITIES, OBS_SELF
+from gymcraft.types import ACTION_USE_ITEM, ActionBatch, Observation
 
 
 class UseItemE2E:
@@ -37,7 +37,7 @@ class UseItemE2E:
         self.entity_uuid = ""
         self.env: GymCraftEnv | None = None
         self.parser = ActionParser()
-        self.observation: Observation = cast(Observation, {})
+        self.observation: Observation = Observation()
         self.steps: list[dict[str, Any]] = []
         self.cases: list[dict[str, Any]] = []
         self.findings: list[dict[str, Any]] = []
@@ -90,7 +90,7 @@ class UseItemE2E:
         self.parser = ActionParser(self.env.action_space_spec)
         response_reset = cast(ResetResponse, self.env.stub.Reset(ResetRequest(session_id=self.env.session_id), timeout=15))
         self.observation = unpack_observation(response_reset.observation)
-        self.entity_uuid = self.observation[OBS_SELF].uuid
+        self.entity_uuid = self.observation.self.uuid
         self.step("/open_menu self")
 
     def step(self, command: str, expected: str = "COMPLETED") -> dict[str, Any]:
@@ -101,7 +101,7 @@ class UseItemE2E:
     def send(self, action: ActionBatch, label: str, expected: str) -> dict[str, Any]:
         """发送带 RPC 截止时间的动作，验证返回状态并更新完整观测。"""
         assert self.env is not None
-        tick_before = self.observation["header"].game_tick
+        tick_before = self.observation.header.game_tick
         started = time.monotonic()
         response = cast(StepResponse, self.env.stub.Step(
             make_step_request(self.env.session_id, action), timeout=15,
@@ -124,7 +124,7 @@ class UseItemE2E:
 
     def slot(self, slot_id: int, item_id: str, count: int) -> None:
         """从 gRPC 菜单观测核对物品身份和数量，不依赖指令回显。"""
-        menu = self.observation[OBS_MENU]
+        menu = self.observation.menu
         self.require(menu.open, "menu unexpectedly closed")
         slot = next(value for value in menu.slots if value.slot_id == slot_id)
         self.require((slot.item.item_id, slot.item.count) == (item_id, count),
@@ -177,7 +177,7 @@ class UseItemE2E:
         cow_tag = self.tag + "_cow"
         self.command('summon minecraft:cow 6.5 100 4.5 {Tags:["' + cow_tag + '"],NoAI:1b,NoGravity:1b,Invulnerable:1b}')
         self.equip('minecraft:name_tag[minecraft:custom_name="E2E cow"]', 2)
-        targets = self.observation[OBS_NEARBY_ENTITIES].entities
+        targets = self.observation.nearby_entities.entities
         target = next(value for value in targets if value.entity_type == "minecraft:cow")
         self.step(f"/use_item entity {target.entity_id}")
         name = self.command(f"data get entity @e[tag={cow_tag},limit=1] CustomName")
@@ -195,7 +195,7 @@ class UseItemE2E:
                      + '"],NoAI:1b,NoGravity:1b,Invulnerable:1b}')
         self.command(f"effect give @e[tag={target_tag},limit=1] minecraft:weakness 60 0 true")
         self.equip("minecraft:golden_apple", 2)
-        targets = self.observation[OBS_NEARBY_ENTITIES].entities
+        targets = self.observation.nearby_entities.entities
         target = next(value for value in targets if value.entity_type == "minecraft:zombie_villager")
         self.step(f"/use_item entity {target.entity_id}")
         conversion = self.command(f"data get entity @e[tag={target_tag},limit=1] ConversionTime")
@@ -211,7 +211,7 @@ class UseItemE2E:
         self.step("/use_item")
         self.world_check("if entity @e[type=minecraft:snowball,x=4,y=100,z=4,distance=..12]")
         self.main_hand("minecraft:snowball", 2)
-        self.require(abs(self.observation[OBS_SELF].yaw + 90) < 0.1, "self use changed yaw")
+        self.require(abs(self.observation.self.yaw + 90) < 0.1, "self use changed yaw")
 
     def food(self) -> None:
         """食物必须等待原版消费完成，只消耗一件且不额外回血。"""
@@ -220,7 +220,7 @@ class UseItemE2E:
         result = self.step("/use_item self")
         self.require(result["elapsed_game_ticks"] >= 32, str(result))
         self.main_hand("minecraft:apple", 2)
-        self.require(self.observation[OBS_SELF].health == 10, "food unexpectedly healed mob")
+        self.require(self.observation.self.health == 10, "food unexpectedly healed mob")
 
     def potion(self) -> None:
         """药水等待完成，效果落在真实 Mob，玻璃瓶归还主手。"""
@@ -268,9 +268,9 @@ class UseItemE2E:
                               "reset_wait_seconds": round(time.monotonic() - reset_started, 3),
                               "description": "Step 和 Reset 共用会话锁；并发 RPC Reset 不抢占消费，等待 Step 完成后恢复快照。"})
         self.observation = unpack_observation(response.observation)
-        self.entity_uuid = self.observation[OBS_SELF].uuid
+        self.entity_uuid = self.observation.self.uuid
         self.step("/open_menu self")
-        menu = self.observation[OBS_MENU]
+        menu = self.observation.menu
         self.require(all(slot.item.count == 0 for slot in menu.slots), "reset retained temporary equipment")
         self.world_check("unless entity @e[type=minecraft:item,x=4,y=100,z=4,distance=..3,nbt={Item:{id:\"minecraft:apple\"}}]")
 

@@ -21,5 +21,4 @@ COMPONENT = ObservationComponent(
     component_id=OBS_NEARBY_ITEMS,
     template="observation/nearby_items.j2",
     prepare=_prepare,
-    payload_type=ProtoNearbyItems,
 )

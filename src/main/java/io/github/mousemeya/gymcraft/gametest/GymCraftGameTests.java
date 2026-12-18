@@ -99,6 +99,7 @@ public final class GymCraftGameTests {
         TEST_FUNCTIONS.register("iron_mining_progression", () -> IronMiningEnvGameTests::completeToolProgression);
         TEST_FUNCTIONS.register("iron_golem_warden_reset_restore", () -> IronGolemWardenEnvGameTests::resetMaterializesScenario);
         TEST_FUNCTIONS.register("iron_golem_warden_victory", () -> IronGolemWardenEnvGameTests::golemSpawnHealAndVictory);
+        TEST_FUNCTIONS.register("mining_component_spaces", () -> MiningEnvGameTests::componentSpaces);
         TEST_FUNCTIONS.register("mining_milestone_rewards", () -> MiningEnvGameTests::milestoneRewards);
         TEST_FUNCTIONS.register("mining_max_steps_truncation", () -> MiningEnvGameTests::maxStepsTruncation);
 
@@ -140,6 +141,8 @@ public final class GymCraftGameTests {
         TEST_FUNCTIONS.register("chat_observation_shows_recent_messages", () -> ChatObservationGameTests::chatObservationShowsRecentMessages);
         TEST_FUNCTIONS.register("chat_observation_reset_clears_history", () -> ChatObservationGameTests::chatObservationResetClearsHistory);
         TEST_FUNCTIONS.register("damage_log_incremental", () -> DamageLogGameTests::healthLogObservesDamageBetweenObservations);
+        TEST_FUNCTIONS.register("damage_log_source_entity", () -> DamageLogGameTests::healthLogRecordsDamageSourceEntity);
+        TEST_FUNCTIONS.register("entity_name_in_observations", () -> EntityNameGameTests::entityObservationsReportEntityNames);
         TEST_FUNCTIONS.register("world_state_biome_and_structure", () -> ChatObservationGameTests::worldStateReportsBiomeAndStructure);
         TEST_FUNCTIONS.register("world_state_structure_inside_piece", () -> ChatObservationGameTests::worldStateReportsStructureInsidePiece);
         TEST_FUNCTIONS.register("nearby_items_observation_lists_item", () -> PickupGameTests::nearbyItemsObservationListsItem);

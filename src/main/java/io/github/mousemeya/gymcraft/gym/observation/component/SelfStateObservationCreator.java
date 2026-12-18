@@ -3,6 +3,7 @@ package io.github.mousemeya.gymcraft.gym.observation.component;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Mob;
 
+import io.github.mousemeya.gymcraft.gym.describe.EntityNames;
 import io.github.mousemeya.gymcraft.gym.observation.AbstractObservationComponentCreator;
 import io.github.mousemeya.gymcraft.gym.observation.ObservationComponentFactory;
 import io.github.mousemeya.gymcraft.gym.observation.proto.ProtoItemStackView;
@@ -14,7 +15,8 @@ import io.github.mousemeya.gymcraft.gym.space.MessageSpace;
  * 自身状态观测组件 —— 构建 {@link ProtoSelfState}，包含 Mob 实体的基础属性快照。
  * <p>
  * 输出：实体类型、UUID、生命值、位置、速度、姿态、标志位（地面/水中/熔岩/存活）、
- * 当前攻击目标 ID 与主手持物（空手时 {@code main_hand_item} 不设置）。
+ * 当前攻击目标 ID 与主手持物（空手时 {@code main_hand_item} 不设置）；
+ * 实体有自定义名时 {@code name} 携带该名称，否则不设置。
  * </p>
  */
 public class SelfStateObservationCreator extends AbstractObservationComponentCreator<ProtoSelfState> {
@@ -70,6 +72,11 @@ public class SelfStateObservationCreator extends AbstractObservationComponentCre
             .setAlive(mob.isAlive());
         if (mob.getTarget() != null) {
             builder.setTargetEntityId(mob.getTarget().getId());
+        }
+        // 实体名称（如有）：自定义名或玩家游戏名，无名称不设置
+        String name = EntityNames.nameOf(mob);
+        if (!name.isEmpty()) {
+            builder.setName(name);
         }
         // 主手持物复用菜单观测的物品视图构建，保证两处字段语义一致；空手不设置该字段
         var mainHand = mob.getMainHandItem();

@@ -1,6 +1,6 @@
 package io.github.mousemeya.gymcraft.gym.visualization;
 
-import com.google.protobuf.Any;
+import io.github.mousemeya.gymcraft.gym.observation.proto.ProtoMcObservation;
 import java.util.List;
 import net.minecraft.world.entity.Mob;
 
@@ -17,8 +17,8 @@ public interface ObservationVisualAdapter {
      * 由观测负载构建固定图形。
      *
      * @param mob     采样实体
-     * @param payload 已生成的观测负载（{@link Any} 包装的 protobuf 消息）
+     * @param payload 已生成的观测负载（仅在对应组件存在时调用）
      * @return 固定于采样坐标的图形列表，可为空
      */
-    List<VisualElement> create(Mob mob, Any payload) throws Exception;
+    List<VisualElement> create(Mob mob, ProtoMcObservation payload) throws Exception;
 }

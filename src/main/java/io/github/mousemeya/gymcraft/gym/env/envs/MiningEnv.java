@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
-import com.google.protobuf.InvalidProtocolBufferException;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -100,13 +99,15 @@ public final class MiningEnv extends AbstractMcEnv {
             List.of(
                 ActionComponents.NOOP.get(),
                 ActionComponents.MOVE_TO.get(),
+                ActionComponents.SWIM_TO.get(),
                 ActionComponents.BREAK_BLOCK.get(),
                 ActionComponents.SET_BLOCK.get(),
                 ActionComponents.OPEN_MENU.get(),
                 ActionComponents.CLOSE_MENU.get(),
                 ActionComponents.MOVE_MENU_ITEM.get(),
                 ActionComponents.PICK_UP_ITEM.get(),
-                ActionComponents.UPDATE_INTERESTING_BLOCKS.get()
+                ActionComponents.UPDATE_INTERESTING_BLOCKS.get(),
+                ActionComponents.LOOK_AT.get()
             ),
             List.of(
                 ObservationCreators.SELF.get(),
@@ -114,8 +115,7 @@ public final class MiningEnv extends AbstractMcEnv {
                 ObservationCreators.INTERESTING_BLOCKS.get(),
                 ObservationCreators.NEARBY_ITEMS.get(),
                 ObservationCreators.HEALTH_LOG.get(),
-                ObservationCreators.MENU.get(),
-                ObservationCreators.WORLD.get()
+                ObservationCreators.MENU.get()
             ),
             // 构造期为无原生容器的 agent 创建 27 格专属背包（进基线快照）
             AgentInventoryLayout::ensureBackpack,
@@ -216,9 +216,11 @@ public final class MiningEnv extends AbstractMcEnv {
      * @return 本 step 的不可变评估
      */
     private StepEvaluation evaluateStep(ProtoMcObservation observation) {
-        ProtoMenuObservation inventory = component(
-            observation, "gymcraft:menu", ProtoMenuObservation.class);
-        ProtoSelfState self = component(observation, "gymcraft:self", ProtoSelfState.class);
+        if (!observation.hasMenu() || !observation.hasSelf()) {
+            throw new IllegalStateException("Mining requires both menu and self observations");
+        }
+        ProtoMenuObservation inventory = observation.getMenu();
+        ProtoSelfState self = observation.getSelf();
         double reward = 0.0;
         reward += this.completeIfPresent(Milestone.LOG, inventoryContains(inventory, LOG_ITEM_IDS));
         reward += this.completeIfPresent(Milestone.CRAFTING_TABLE,
@@ -335,20 +337,6 @@ public final class MiningEnv extends AbstractMcEnv {
         return inventory.getSlotsList().stream()
             .filter(slot -> slot.hasItem())
             .anyMatch(slot -> itemIds.contains(slot.getItem().getItemId()));
-    }
-
-    /** 解包本环境必需的观测组件；缺失或类型错误时使本次 step 明确失败。 */
-    private static <T extends com.google.protobuf.Message> T component(
-            ProtoMcObservation observation, String componentId, Class<T> type) {
-        var packed = observation.getComponentsMap().get(componentId);
-        if (packed == null) {
-            throw new IllegalStateException("Missing observation component: " + componentId);
-        }
-        try {
-            return packed.unpack(type);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("Invalid observation component: " + componentId, error);
-        }
     }
 
     /**

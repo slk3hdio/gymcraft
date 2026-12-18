@@ -5,7 +5,6 @@ import argparse
 import math
 import random
 from collections import defaultdict
-from typing import Any, cast
 
 from gymcraft import (
     EnvironmentConfig,
@@ -16,26 +15,24 @@ from gymcraft import (
     single_action,
 )
 from gymcraft.gym.action.components import jump_pb2, noop_pb2, set_block_pb2, step_move_pb2
-from gymcraft.gym.observation.components import nearby_blocks_pb2, self_pb2
 from gymcraft.types import (
     ACTION_JUMP,
     ACTION_NOOP,
     ACTION_SET_BLOCK,
     ACTION_STEP_MOVE,
     ActionBatch,
-    OBS_NEARBY_BLOCKS,
-    OBS_SELF,
+    Observation,
 )
 
 ActionName = str
 State = tuple[int, int, int, int, int, int]
 
 
-def encode_state(obs: Any, remaining_blocks: int, origin_x: int, origin_z: int, base_y: float) -> State:
+def encode_state(obs: Observation, remaining_blocks: int, origin_x: int, origin_z: int, base_y: float) -> State:
     """将观测编码为离散状态。
 
     参数:
-        obs: GymCraft 解包后的观测。
+        obs: GymCraft 观测消息。
         remaining_blocks: 主手剩余方块数。
         origin_x: 起点方块 X。
         origin_z: 起点方块 Z。
@@ -43,8 +40,8 @@ def encode_state(obs: Any, remaining_blocks: int, origin_x: int, origin_z: int, 
     返回:
         高度、落地、脚下方块、前方方块、资源区间和水平偏移组成的状态。
     """
-    self_state = cast(self_pb2.ProtoSelfState, obs[OBS_SELF])
-    nearby = cast(nearby_blocks_pb2.ProtoNearbyBlocks, obs.get(OBS_NEARBY_BLOCKS))
+    self_state = obs.self
+    nearby = obs.nearby_blocks
     blocks = {(block.x, block.y, block.z) for block in nearby.blocks}
     x, y, z = math.floor(self_state.x), math.floor(self_state.y), math.floor(self_state.z)
     return (
@@ -57,9 +54,9 @@ def encode_state(obs: Any, remaining_blocks: int, origin_x: int, origin_z: int, 
     )
 
 
-def make_action(name: ActionName, obs: Any, block_id: str) -> ActionBatch:
+def make_action(name: ActionName, obs: Observation, block_id: str) -> ActionBatch:
     """将离散动作名转换成 GymCraft protobuf 动作。"""
-    state = cast(self_pb2.ProtoSelfState, obs[OBS_SELF])
+    state = obs.self
     if name == "jump":
         return single_action(ACTION_JUMP, jump_pb2.ProtoJump())
     elif name == "set_block":
@@ -96,8 +93,8 @@ def train(args: argparse.Namespace) -> None:
     try:
         for episode in range(args.episodes):
             obs, _ = env.reset(seed=config.reset.seed, options=config.reset_options())
-            assert OBS_SELF in obs
-            initial = obs[OBS_SELF]
+            assert obs.HasField("self")
+            initial = obs.self
             origin_x, origin_z, base_y = math.floor(initial.x), math.floor(initial.z), initial.y
             state = encode_state(obs, args.block_count, origin_x, origin_z, base_y)
             total_reward = 0.0

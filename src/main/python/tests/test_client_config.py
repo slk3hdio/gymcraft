@@ -41,7 +41,7 @@ class _FakeStub:
     def Connect(self, request: Any) -> ConnectResponse:
         """返回带 session/entity 的最小响应。"""
         self.connect_request = request
-        return ConnectResponse(session_id="session", entity_uuid=request.entity_uuid)
+        return ConnectResponse(protocol_version=request.protocol_version, session_id="session", entity_uuid=request.entity_uuid)
 
     def CloseSession(self, request: Any) -> None:
         """记录会话关闭。"""
@@ -89,6 +89,14 @@ class GymCraftEnvConfigTests(unittest.TestCase):
         ):
             env = GymCraftEnv(config, *args, **kwargs)
         return env, channel, _FakeStub.instances[-1]
+
+    def test_legacy_connection_releases_session(self) -> None:
+        """旧服务端忽略协议版本时，客户端须主动释放会话与通道。"""
+        with patch.object(_FakeStub, "Connect", return_value=ConnectResponse(session_id="legacy")):
+            with self.assertRaisesRegex(RuntimeError, "协议版本"):
+                self._make("uuid")
+        self.assertTrue(_FakeStub.instances[-1].closed)
+        self.assertTrue(_FakeStub.instances[-1].channel.closed)
 
     def test_config_supplies_entity_uuid_and_address(self) -> None:
         """配置对象同时提供实体 UUID 与 gRPC 地址。"""

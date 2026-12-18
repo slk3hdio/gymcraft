@@ -656,6 +656,11 @@ public abstract class AbstractMcEnv implements McEnv {
         this.chunkGuard.followAgentNow();
     }
 
+    /** @param candidate 待校验的事件来源 @return 是否为运行时当前绑定的实体实例 */
+    public final boolean isCurrentAgent(Mob candidate) {
+        return this.mob() == candidate;
+    }
+
     protected Mob mob() {
         return this.agentRuntime.mob();
     }

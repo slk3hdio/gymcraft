@@ -25,5 +25,4 @@ COMPONENT = ObservationComponent(
     component_id=OBS_INTERESTING_BLOCKS,
     template="observation/interesting_blocks.j2",
     prepare=_prepare,
-    payload_type=ProtoInterestingBlocks,
 )

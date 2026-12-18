@@ -1,5 +1,6 @@
 package io.github.mousemeya.gymcraft.gametest;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertEquals;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertTrue;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.infoJson;
@@ -9,8 +10,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 
 import net.minecraft.core.BlockPos;
@@ -206,8 +205,6 @@ public final class IronGolemWardenEnvGameTests {
                 assertEquals(helper, 500.0F, wardenView.orElseThrow().getMaxHealth(), "warden max_health mismatch");
                 assertTrue(helper, wardenView.orElseThrow().getHealth() > 0.0F, "warden health not populated");
                 helper.succeed();
-            } catch (InvalidProtocolBufferException error) {
-                throw new RuntimeException(error);
             } finally {
                 env.close();
             }
@@ -224,8 +221,7 @@ public final class IronGolemWardenEnvGameTests {
      */
     private static StepResponse step(IronGolemWardenEnv env, String componentId, Message payload) {
         ProtoMcAction action = ProtoMcAction.newBuilder()
-            .setComponentId(componentId)
-            .setPayload(Any.pack(payload))
+            .setField(ComponentFields.action(componentId, payload.getDescriptorForType()), payload)
             .build();
         return env.step(List.of(action), 0.0F);
     }
@@ -250,14 +246,14 @@ public final class IronGolemWardenEnvGameTests {
     }
 
     /**
-     * 解包 step 响应中的附近实体观测。
+     * 读取 step 响应中的附近实体观测。
      *
      * @param response step 响应
      * @return 附近实体观测
      */
-    private static ProtoNearbyEntities nearbyEntities(StepResponse response) throws InvalidProtocolBufferException {
-        return response.getObservation().getComponentsOrThrow("gymcraft:nearby_entities")
-            .unpack(ProtoNearbyEntities.class);
+    private static ProtoNearbyEntities nearbyEntities(StepResponse response) {
+        if (!response.getObservation().hasNearbyEntities()) throw new AssertionError("Missing NearbyEntities observation");
+        return response.getObservation().getNearbyEntities();
     }
 
     /**

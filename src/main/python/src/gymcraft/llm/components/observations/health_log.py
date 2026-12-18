@@ -21,5 +21,4 @@ COMPONENT = ObservationComponent(
     component_id=OBS_HEALTH_LOG,
     template="observation/health_log.j2",
     prepare=_prepare,
-    payload_type=ProtoHealthLog,
 )

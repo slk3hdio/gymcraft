@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n4gymcraft/gym/observation/components/health_log.proto\x12\x18gymcraft.gym.observation\"\xbd\x01\n\x11ProtoDamageRecord\x12\x11\n\tgame_tick\x18\x01 \x01(\x03\x12\x15\n\rhealth_damage\x18\x02 \x01(\x02\x12\x17\n\x0foriginal_damage\x18\x03 \x01(\x02\x12\x13\n\x0b\x64\x61mage_type\x18\x04 \x01(\t\x12\x1a\n\x12source_entity_type\x18\x05 \x01(\t\x12\x18\n\x10source_entity_id\x18\x06 \x01(\x05\x12\x1a\n\x12\x64irect_entity_type\x18\x07 \x01(\t\"U\n\x0eProtoHealthLog\x12\x43\n\x0e\x64\x61mage_records\x18\x01 \x03(\x0b\x32+.gymcraft.gym.observation.ProtoDamageRecordBF\n2io.github.mousemeya.gymcraft.gym.observation.protoB\x0eHealthLogProtoP\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n4gymcraft/gym/observation/components/health_log.proto\x12\x18gymcraft.gym.observation\"\xd9\x01\n\x11ProtoDamageRecord\x12\x11\n\tgame_tick\x18\x01 \x01(\x03\x12\x15\n\rhealth_damage\x18\x02 \x01(\x02\x12\x17\n\x0foriginal_damage\x18\x03 \x01(\x02\x12\x13\n\x0b\x64\x61mage_type\x18\x04 \x01(\t\x12\x1a\n\x12source_entity_type\x18\x05 \x01(\t\x12\x18\n\x10source_entity_id\x18\x06 \x01(\x05\x12\x1a\n\x12\x64irect_entity_type\x18\x07 \x01(\t\x12\x1a\n\x12source_entity_name\x18\x08 \x01(\t\"U\n\x0eProtoHealthLog\x12\x43\n\x0e\x64\x61mage_records\x18\x01 \x03(\x0b\x32+.gymcraft.gym.observation.ProtoDamageRecordBF\n2io.github.mousemeya.gymcraft.gym.observation.protoB\x0eHealthLogProtoP\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,7 +33,7 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n2io.github.mousemeya.gymcraft.gym.observation.protoB\016HealthLogProtoP\001'
   _globals['_PROTODAMAGERECORD']._serialized_start=83
-  _globals['_PROTODAMAGERECORD']._serialized_end=272
-  _globals['_PROTOHEALTHLOG']._serialized_start=274
-  _globals['_PROTOHEALTHLOG']._serialized_end=359
+  _globals['_PROTODAMAGERECORD']._serialized_end=300
+  _globals['_PROTOHEALTHLOG']._serialized_start=302
+  _globals['_PROTOHEALTHLOG']._serialized_end=387
 # @@protoc_insertion_point(module_scope)

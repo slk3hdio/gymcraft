@@ -2,17 +2,58 @@ syntax = "proto3";
 
 package gymcraft.gym.action;
 
-import "google/protobuf/any.proto";
+import "gymcraft/gym/action/components/attack_once.proto";
+import "gymcraft/gym/action/components/break_block.proto";
+import "gymcraft/gym/action/components/click_menu_button.proto";
+import "gymcraft/gym/action/components/close_menu.proto";
+import "gymcraft/gym/action/components/drop_item.proto";
+import "gymcraft/gym/action/components/jump.proto";
+import "gymcraft/gym/action/components/look_at.proto";
+import "gymcraft/gym/action/components/move_menu_item.proto";
+import "gymcraft/gym/action/components/move_to.proto";
+import "gymcraft/gym/action/components/noop.proto";
+import "gymcraft/gym/action/components/open_menu.proto";
+import "gymcraft/gym/action/components/pick_up_item.proto";
+import "gymcraft/gym/action/components/respawn.proto";
+import "gymcraft/gym/action/components/send_chat.proto";
+import "gymcraft/gym/action/components/set_attack_target.proto";
+import "gymcraft/gym/action/components/set_block.proto";
+import "gymcraft/gym/action/components/step_move.proto";
+import "gymcraft/gym/action/components/swim_to.proto";
+import "gymcraft/gym/action/components/update_interesting_blocks.proto";
+import "gymcraft/gym/action/components/use_item.proto";
+import "gymcraft/gym/action/components/wait_player_message.proto";
 
 option java_multiple_files = true;
 option java_package = "io.github.mousemeya.gymcraft.gym.action.proto";
 option java_outer_classname = "ActionProto";
 
 message ProtoMcAction {
-  reserved 1, 2;
-  reserved "components", "timeout_seconds";
+  reserved 1 to 4;
+  reserved "components", "timeout_seconds", "component_id", "payload";
 
-  // 单个 action 严格只承载一个组件：注册 ID 与对应 protobuf 负载。
-  string component_id = 3;
-  google.protobuf.Any payload = 4;
+  // 单项动作必须选择一个分支。顺序、重复及超时由 StepRequest 表达。
+  oneof kind {
+    ProtoMoveTo move_to = 5;
+    ProtoSwimTo swim_to = 6;
+    ProtoStepMove step_move = 7;
+    ProtoLookAt look_at = 8;
+    ProtoSetAttackTarget set_attack_target = 9;
+    ProtoBreakBlock break_block = 10;
+    ProtoSetBlock set_block = 11;
+    ProtoAttackOnce attack_once = 12;
+    ProtoNoop noop = 13;
+    ProtoJump jump = 14;
+    ProtoOpenMenu open_menu = 15;
+    ProtoCloseMenu close_menu = 16;
+    ProtoMoveMenuItem move_menu_item = 17;
+    ProtoClickMenuButton click_menu_button = 18;
+    ProtoPickUpItem pick_up_item = 19;
+    ProtoDropItem drop_item = 20;
+    ProtoUseItem use_item = 21;
+    ProtoUpdateInterestingBlocks update_interesting_blocks = 22;
+    ProtoSendChat send_chat = 23;
+    ProtoWaitPlayerMessage wait_player_message = 24;
+    ProtoRespawn respawn = 25;
+  }
 }

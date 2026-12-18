@@ -19,20 +19,19 @@ from gymcraft.types import (
     ACTION_ATTACK_ONCE,
     ACTION_SET_ATTACK_TARGET,
     OBS_NEARBY_ENTITIES,
-    OBS_SELF,
 )
 
 
 def unpack_self(obs: Any) -> self_pb2.ProtoSelfState:
-    return cast(self_pb2.ProtoSelfState, obs[OBS_SELF])
+    return cast(self_pb2.ProtoSelfState, obs.self)
 
 
 def unpack_nearby_entities(obs: Any) -> nearby_entities_pb2.ProtoNearbyEntities:
-    return cast(nearby_entities_pb2.ProtoNearbyEntities, obs[OBS_NEARBY_ENTITIES])
+    return cast(nearby_entities_pb2.ProtoNearbyEntities, obs.nearby_entities)
 
 
 def print_header(prefix: str, obs: Any, info: dict[str, Any] | None = None) -> None:
-    header = obs["header"]
+    header = obs.header
     status = header.last_action_status or "(none)"
     desc = header.last_action_description or "(none)"
     print(f"{prefix} header=[{status}] {desc}")

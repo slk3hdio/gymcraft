@@ -9,11 +9,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -107,6 +105,7 @@ public final class DamageLogGameTests {
                 assertEquals(helper, "generic", record.getDamageType(), "damage type mismatch");
                 assertEquals(helper, "", record.getSourceEntityType(), "generic damage should have no source entity");
                 assertEquals(helper, 0, record.getSourceEntityId(), "generic damage should have no source entity id");
+                assertEquals(helper, "", record.getSourceEntityName(), "generic damage should have no source entity name");
                 assertEquals(helper, "", record.getDirectEntityType(), "generic damage should have no direct entity");
                 // 游戏刻为正且不晚于本次观测的 header 游戏刻
                 long headerTick = damagedStep.get().getObservation().getHeader().getGameTick();
@@ -149,6 +148,7 @@ public final class DamageLogGameTests {
         Mob mob = MenuGameTestSupport.spawnAgent(helper, EntityType.HUSK, new BlockPos(5, 1, 5));
         // 攻击者：普通无自主 AI 僵尸，仅作为伤害来源实体（mobAttack 的肇事者与直接来源相同）
         Mob attacker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        attacker.setCustomName(Component.literal("Biter"));
         TestableEnv env = new TestableEnv(
             Identifier.fromNamespaceAndPath(GymCraft.MODID, "health_log_source_test"), mob);
         AtomicReference<StepResponse> damagedStep = new AtomicReference<>();
@@ -173,6 +173,8 @@ public final class DamageLogGameTests {
                     "source entity type mismatch");
                 assertEquals(helper, attacker.getId(), record.getSourceEntityId(),
                     "source entity network id mismatch");
+                assertEquals(helper, "Biter", record.getSourceEntityName(),
+                    "source entity custom name must be captured at damage time");
                 assertEquals(helper, "", record.getDirectEntityType(),
                     "direct entity equal to causing entity should not be duplicated");
                 helper.succeed();
@@ -213,37 +215,30 @@ public final class DamageLogGameTests {
      */
     private static StepResponse step(AbstractMcEnv env) {
         return env.step(List.of(ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:noop")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+            .setNoop(ProtoNoop.getDefaultInstance())
             .build()), 0.0F);
     }
 
     /**
-     * 从 step/reset 响应解包生命日志观测组件。
+     * 从 step/reset 响应读取生命日志观测组件。
      *
      * @param response step 响应
      * @return 生命日志观测
      */
     private static ProtoHealthLog unpack(StepResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow(COMPONENT_ID).unpack(ProtoHealthLog.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack health log observation", error);
-        }
+        if (!response.getObservation().hasHealthLog()) throw new AssertionError("Missing HealthLog observation");
+        return response.getObservation().getHealthLog();
     }
 
     /**
-     * 从 reset 响应解包生命日志观测组件。
+     * 从 reset 响应读取生命日志观测组件。
      *
      * @param response reset 响应
      * @return 生命日志观测
      */
     private static ProtoHealthLog unpack(ResetResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow(COMPONENT_ID).unpack(ProtoHealthLog.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack health log observation", error);
-        }
+        if (!response.getObservation().hasHealthLog()) throw new AssertionError("Missing HealthLog observation");
+        return response.getObservation().getHealthLog();
     }
 
     /**

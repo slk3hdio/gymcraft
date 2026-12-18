@@ -1,9 +1,9 @@
 package io.github.mousemeya.gymcraft.gametest;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertEquals;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertTrue;
 
-import com.google.protobuf.Any;
 import com.google.protobuf.Message;
 import com.mojang.authlib.GameProfile;
 import io.github.mousemeya.gymcraft.gym.EnvManager;
@@ -193,7 +193,8 @@ public final class VisualizationGameTests {
                             && f.dimension().equals("minecraft:the_nether")),
                         "rebind must raise generation with the agent's new dimension");
                     assertTrue(helper, observer.frames.stream().anyMatch(f -> f.kind() == VisualFrame.Kind.ACTION
-                            && f.status().equals("COMPLETED") && f.dimension().equals("minecraft:the_nether")),
+                            && f.status().equals("COMPLETED") && f.component().equals("gymcraft:noop")
+                            && f.dimension().equals("minecraft:the_nether")),
                         "action frames must carry the agent's actual dimension");
                 } finally {
                     EnvManager.close(agentUuid);
@@ -206,7 +207,8 @@ public final class VisualizationGameTests {
 
     /** @param id 短组件名 @param payload 参数 @return 单动作 */
     private static ProtoMcAction action(String id, Message payload) {
-        return ProtoMcAction.newBuilder().setComponentId("gymcraft:" + id).setPayload(Any.pack(payload)).build();
+        var field = ComponentFields.action("gymcraft:" + id, payload.getDescriptorForType());
+        return ProtoMcAction.newBuilder().setField(field, payload).build();
     }
 
     /** @param request 订阅 @param env 环境 @param agent 实体 @param kind 类型 @param generation 代次 @param seq 序号 @param elements 图形 @return 测试快照 */

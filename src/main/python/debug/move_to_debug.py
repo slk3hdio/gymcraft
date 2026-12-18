@@ -15,12 +15,11 @@ from typing import Any
 
 from gymcraft.client import GymCraftEnv, single_action
 from gymcraft.gym.action.components import move_to_pb2
-from gymcraft.gym.observation.components import self_pb2
-from gymcraft.types import ACTION_MOVE_TO, OBS_SELF
+from gymcraft.types import ACTION_MOVE_TO
 
 
 def self_position(obs: Any) -> tuple[float, float, float]:
-    state = obs[OBS_SELF]
+    state = obs.self
     return state.x, state.y, state.z
 
 
@@ -49,7 +48,7 @@ def same_chunk_target(pos: tuple[float, float, float], span: float) -> tuple[flo
 
 def print_state(prefix: str, obs: Any, info: dict[str, Any] | None = None) -> None:
     pos = self_position(obs)
-    header = obs["header"]
+    header = obs.header
     header_status = header.last_action_status or "(none)"
     header_desc = header.last_action_description or "(none)"
     print(
@@ -107,7 +106,7 @@ def main() -> None:
             )
             print_state(f"step={i}", obs, info)
 
-            desc = obs["header"].last_action_description
+            desc = obs.header.last_action_description
             if desc == "reached target" or dist <= args.stop_dist:
                 print(f"done reached target at step={i}")
                 break

@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
+import io.github.mousemeya.gymcraft.gym.describe.EntityNames;
 import io.github.mousemeya.gymcraft.registry.ModAttachments;
 
 /**
@@ -39,7 +40,8 @@ public final class DamageLogHooks {
             source.getMsgId(),
             entityTypeId(source.getEntity()),
             source.getEntity() == null ? 0 : source.getEntity().getId(),
-            directEntityTypeId(source)
+            directEntityTypeId(source),
+            source.getEntity() == null ? "" : EntityNames.nameOf(source.getEntity())
         ));
     }
 

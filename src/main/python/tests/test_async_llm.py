@@ -20,7 +20,7 @@ from gymcraft.types import ActionBatch, Observation
 
 def _observation(tick: int) -> Observation:
     """构造只含 header 的最小观测。"""
-    return cast(Observation, {"header": ProtoObservationHeader(game_tick=tick)})
+    return Observation(header=ProtoObservationHeader(game_tick=tick))
 
 
 def _completion(content: str) -> Any:

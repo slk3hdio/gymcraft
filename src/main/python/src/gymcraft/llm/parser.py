@@ -7,10 +7,7 @@
 
 from __future__ import annotations
 
-from typing import cast
-
-from google.protobuf.message import Message as ProtoMessage
-
+from gymcraft.client import make_action
 from gymcraft.gym.space.space_spec_pb2 import ProtoComponentSpaceSet
 from gymcraft.llm import blocks
 from gymcraft.llm.components.actions import ACTION_REGISTRY
@@ -147,7 +144,7 @@ def encode_action_batch(batch: ParsedActionBatch) -> ActionBatch:
     return {
         TIMEOUT_SECONDS: batch.timeout_seconds,
         "actions": [
-            {"component_id": action.component_id, "payload": cast(ProtoMessage, action.payload)}
+            make_action(action.component_id, action.payload)
             for action in batch.actions
         ],
     }

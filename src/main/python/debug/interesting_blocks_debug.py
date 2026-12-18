@@ -10,7 +10,6 @@ protobuf/gRPC 返回的观测。可选坐标参数用于验证可见表面与完
 from __future__ import annotations
 
 import argparse
-from typing import cast
 
 from gymcraft.client import GymCraftEnv
 from gymcraft.gym.action.components.update_interesting_blocks_pb2 import (
@@ -39,7 +38,7 @@ def interesting_blocks(observation: Observation) -> ProtoInterestingBlocks:
     返回:
         感兴趣方块 protobuf 消息。
     """
-    return observation[OBS_INTERESTING_BLOCKS]
+    return observation.interesting_blocks
 
 
 def block_signature(observation: Observation) -> set[tuple[str, int, int, int]]:
@@ -94,7 +93,7 @@ def step(env: GymCraftEnv, action: ActionBatch, label: str, expected: str) -> Ob
         本步返回并已解包的完整观测。
     """
     observation, reward, terminated, truncated, info = env.step(action)
-    header = observation["header"]
+    header = observation.header
     print(
         f"{label}: status={header.last_action_status} description={header.last_action_description!r} "
         f"reward={reward:+.3f} terminated={terminated} truncated={truncated} "

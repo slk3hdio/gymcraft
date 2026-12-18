@@ -15,6 +15,7 @@ import io.github.mousemeya.gymcraft.gym.env.McEnv;
 import io.github.mousemeya.gymcraft.gym.rpc.proto.CloseSessionRequest;
 import io.github.mousemeya.gymcraft.gym.rpc.proto.CloseSessionResponse;
 import io.github.mousemeya.gymcraft.gym.rpc.proto.ConnectRequest;
+import io.github.mousemeya.gymcraft.gym.rpc.proto.ProtocolVersion;
 import io.github.mousemeya.gymcraft.gym.rpc.proto.ConnectResponse;
 import io.github.mousemeya.gymcraft.gym.rpc.proto.EnvironmentInfo;
 import io.github.mousemeya.gymcraft.gym.rpc.proto.GymEnvServiceGrpc;
@@ -74,6 +75,13 @@ final class GymEnvService extends GymEnvServiceGrpc.GymEnvServiceImplBase {
      */
     @Override
     public void connect(ConnectRequest request, StreamObserver<ConnectResponse> responseObserver) {
+        // 不兼容的客户端不能占用实体会话。
+        if (request.getProtocolVersion() != ProtocolVersion.TYPED_COMPONENTS) {
+            responseObserver.onError(Status.FAILED_PRECONDITION
+                    .withDescription("GymCraft protocol mismatch: expected 2, received " + request.getProtocolVersionValue())
+                    .asRuntimeException());
+            return;
+        }
         UUID entityUuid;
         try {
             entityUuid = UUID.fromString(request.getEntityUuid());
@@ -86,6 +94,7 @@ final class GymEnvService extends GymEnvServiceGrpc.GymEnvServiceImplBase {
             try {
                 // 元数据和组件空间可能关联当前实体与组件状态，只能在服务端线程读取。
                 ConnectResponse environmentData = callOnServer(() -> ConnectResponse.newBuilder()
+                        .setProtocolVersion(ProtocolVersion.TYPED_COMPONENTS)
                         .setEntityUuid(entityUuid.toString())
                         .setMetadata(ProtoJson.toStruct(env.getMetadata()))
                         .setActionSpace(env.getActionSpace().toSpec())

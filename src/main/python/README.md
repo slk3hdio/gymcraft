@@ -27,7 +27,7 @@ uv build
 Create an environment in-game with the env tool, then connect by entity UUID:
 
 ```python
-from gymcraft import GymCraftEnv
+from gymcraft import Action, GymCraftEnv
 from gymcraft.gym.action.components import noop_pb2
 
 env = GymCraftEnv("entity-uuid-here")
@@ -35,12 +35,12 @@ obs, reset_info = env.reset(options={
     "disable_vanilla_ai": True,
     "max_actions_per_step": 9,
 })  # Disable vanilla AI only while waiting between actions; defaults to False.
-self_state = obs["gymcraft:self"]
+self_state = obs.self if obs.HasField("self") else None
 
 obs, reward, terminated, truncated, step_info = env.step({
     "timeout_seconds": 0.0,  # seconds; <= 0 means no limit
     "actions": [
-        {"component_id": "gymcraft:noop", "payload": noop_pb2.ProtoNoop()},
+        Action(noop=noop_pb2.ProtoNoop()),
     ],
 })
 env.close()
@@ -67,9 +67,17 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-同步 `GymCraftEnv` 与上述异步 API 可同时使用，二者的请求、观测解包和返回结构一致。
+同步 `GymCraftEnv` 与上述异步 API 可同时使用，二者的请求、观测类型和返回结构一致。
 
-`reset()` returns `(observation, info)` and `step()` returns `(observation, reward, terminated, truncated, info)` (Gymnasium-style). The observation is the unpacked `Observation` dict: a `header` plus component keys that are full registration ids such as `gymcraft:self`, `gymcraft:nearby_blocks`, `gymcraft:menu`. A step receives an ordered `ActionBatch`; each action has exactly one `component_id` and protobuf `payload`, and the server executes the list serially under one shared `timeout_seconds`. `make_action()` packs one action into `ProtoMcAction`, while `unpack_observation()` converts a raw `ProtoMcObservation` back to an `Observation`.
+### 协议 v2 迁移
+
+请同时升级模组和客户端。连接时双方检查协议版本，版本不兼容时连接失败。
+
+- `reset()` 返回 `(observation, info)`，`step()` 返回 `(observation, reward, terminated, truncated, info)`。
+- `Observation` 是生成的 `ProtoMcObservation`。通过 `obs.header`、`obs.self`、`obs.nearby_blocks` 访问消息。先用 `obs.HasField("nearby_blocks")` 判断是否采样，已采样的列表可以为空。读取缺席字段会得到默认消息。
+- `Action` 是生成的 `ProtoMcAction`。每项动作选择一个 `kind` 分支。动态调用可用 `make_action("gymcraft:noop", noop_pb2.ProtoNoop())`，组件 ID 和消息类型必须匹配。
+- `env.step(action)`、`env.step([action, action])` 和上面的批次字典均可使用。批次按顺序执行，支持重复动作，共享 `timeout_seconds`。空列表等待一刻，未选择分支的空动作会被拒绝。
+- `env.action_space_spec` 和 `env.observation_space_spec` 保留完整组件注册 ID。协议提供的字段可能未在当前环境中启用。
 
 `max_actions_per_step` 默认为 `9`，限制每个 step 最多接受的 action 数量；超限批次会整体失败且不产生动作副作用，空批次 noop 仍可使用。设为 `0` 或负数表示不限制。
 

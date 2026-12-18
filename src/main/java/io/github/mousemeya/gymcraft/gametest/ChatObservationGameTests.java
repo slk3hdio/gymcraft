@@ -1,5 +1,6 @@
 package io.github.mousemeya.gymcraft.gametest;
 
+import io.github.mousemeya.gymcraft.gym.ComponentFields;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertTrue;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.assertEquals;
 import static io.github.mousemeya.gymcraft.gametest.MenuGameTestSupport.infoJson;
@@ -11,9 +12,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
-
-import com.google.protobuf.Any;
-import com.google.protobuf.InvalidProtocolBufferException;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -374,8 +372,7 @@ public final class ChatObservationGameTests {
             try {
                 env.reset(3, Map.of(AbstractMcEnv.DISABLE_VANILLA_AI_OPTION, true));
                 world.set(unpackWorld(env.step(List.of(ProtoMcAction.newBuilder()
-                    .setComponentId("gymcraft:noop")
-                    .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+                    .setNoop(ProtoNoop.getDefaultInstance())
                     .build()), 0.0F)));
                 tested.complete(null);
             } catch (Throwable error) {
@@ -455,8 +452,7 @@ public final class ChatObservationGameTests {
             try {
                 env.reset(3, Map.of(AbstractMcEnv.DISABLE_VANILLA_AI_OPTION, true));
                 world.set(unpackWorld(env.step(List.of(ProtoMcAction.newBuilder()
-                    .setComponentId("gymcraft:noop")
-                    .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+                    .setNoop(ProtoNoop.getDefaultInstance())
                     .build()), 0.0F)));
                 tested.complete(null);
             } catch (Throwable error) {
@@ -511,8 +507,7 @@ public final class ChatObservationGameTests {
      */
     private static StepResponse step(AbstractMcEnv env) {
         return env.step(List.of(ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:noop")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+            .setNoop(ProtoNoop.getDefaultInstance())
             .build()), 0.0F);
     }
 
@@ -526,51 +521,41 @@ public final class ChatObservationGameTests {
      */
     private static StepResponse step(AbstractMcEnv env, String componentId, com.google.protobuf.Message payload) {
         return env.step(List.of(ProtoMcAction.newBuilder()
-            .setComponentId(componentId)
-            .setPayload(Any.pack(payload))
+            .setField(ComponentFields.action(componentId, payload.getDescriptorForType()), payload)
             .build()), 0.0F);
     }
 
     /**
-     * 解包 step 响应中的聊天观测组件。
+     * 读取 step 响应中的聊天观测组件。
      *
      * @param response step 响应
      * @return 聊天观测
      */
     private static ProtoRecentChat unpack(StepResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow("gymcraft:chat").unpack(ProtoRecentChat.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack chat observation", error);
-        }
+        if (!response.getObservation().hasChat()) throw new AssertionError("Missing Chat observation");
+        return response.getObservation().getChat();
     }
 
     /**
-     * 解包 reset 响应首帧观测中的聊天观测组件。
+     * 读取 reset 响应首帧观测中的聊天观测组件。
      *
      * @param response reset 响应
      * @return 聊天观测
      */
     private static ProtoRecentChat unpack(ResetResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow("gymcraft:chat").unpack(ProtoRecentChat.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack chat observation from reset response", error);
-        }
+        if (!response.getObservation().hasChat()) throw new AssertionError("Missing Chat observation");
+        return response.getObservation().getChat();
     }
 
     /**
-     * 解包 step 响应中的世界状态观测组件。
+     * 读取 step 响应中的世界状态观测组件。
      *
      * @param response step 响应
      * @return 世界状态观测
      */
     private static ProtoWorldState unpackWorld(StepResponse response) {
-        try {
-            return response.getObservation().getComponentsOrThrow("gymcraft:world").unpack(ProtoWorldState.class);
-        } catch (InvalidProtocolBufferException error) {
-            throw new IllegalStateException("failed to unpack world observation", error);
-        }
+        if (!response.getObservation().hasWorld()) throw new AssertionError("Missing World observation");
+        return response.getObservation().getWorld();
     }
 
     /**

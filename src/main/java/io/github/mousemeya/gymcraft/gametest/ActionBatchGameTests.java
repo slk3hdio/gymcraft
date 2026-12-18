@@ -1,8 +1,8 @@
 package io.github.mousemeya.gymcraft.gametest;
 
-import com.google.protobuf.Any;
 import io.github.mousemeya.gymcraft.gym.action.proto.ProtoMcAction;
 import io.github.mousemeya.gymcraft.gym.action.proto.ProtoNoop;
+import io.github.mousemeya.gymcraft.gym.action.proto.ProtoJump;
 import io.github.mousemeya.gymcraft.gym.env.AbstractMcEnv;
 import io.github.mousemeya.gymcraft.gym.rpc.proto.StepResponse;
 import io.github.mousemeya.gymcraft.registry.ActionComponents;
@@ -71,14 +71,15 @@ public final class ActionBatchGameTests {
         var env = new BatchTestEnv(mob);
         var failed = new AtomicReference<StepResponse>();
         var empty = new AtomicReference<StepResponse>();
+        var unsupported = new AtomicReference<StepResponse>();
         var failure = new AtomicReference<Throwable>();
-        ProtoMcAction unknown = ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:unknown")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
-            .build();
+        ProtoMcAction unknown = ProtoMcAction.getDefaultInstance();
         Thread.startVirtualThread(() -> {
             try {
                 failed.set(env.step(List.of(unknown, noop()), 0.0F));
+                // jump 是已知分支，但本环境只装配了 noop。
+                var jump = ProtoMcAction.newBuilder().setJump(ProtoJump.getDefaultInstance()).build();
+                unsupported.set(env.step(List.of(jump), 0.0F));
                 empty.set(env.step(List.of(), 0.0F));
             } catch (Throwable error) {
                 failure.set(error);
@@ -94,6 +95,8 @@ public final class ActionBatchGameTests {
                 assertTrue(helper, failedInfo.contains("\"stopped_index\":0"), "stop index wrong: " + failedInfo);
                 assertTrue(helper, !failedInfo.contains("\"index\":1"),
                     "action after failure was executed: " + failedInfo);
+                assertTrue(helper, "FAILED".equals(unsupported.get().getObservation().getHeader().getLastActionStatus()),
+                    "unconfigured action must fail");
                 String emptyInfo = infoJson(empty.get().getInfo());
                 assertTrue(helper, emptyInfo.contains("action batch completed as noop"), "empty noop missing: " + emptyInfo);
                 assertTrue(helper, emptyInfo.contains("\"total_count\":0"), "empty total count wrong: " + emptyInfo);
@@ -107,8 +110,7 @@ public final class ActionBatchGameTests {
     /** @return 单组件 noop 动作 */
     private static ProtoMcAction noop() {
         return ProtoMcAction.newBuilder()
-            .setComponentId("gymcraft:noop")
-            .setPayload(Any.pack(ProtoNoop.getDefaultInstance()))
+            .setNoop(ProtoNoop.getDefaultInstance())
             .build();
     }
 

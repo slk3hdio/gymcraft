@@ -19,11 +19,11 @@ from typing import Any, cast
 from gymcraft.client import GymCraftEnv, single_action
 from gymcraft.gym.action.components import move_to_pb2
 from gymcraft.gym.observation.components import self_pb2
-from gymcraft.types import ACTION_MOVE_TO, OBS_SELF
+from gymcraft.types import ACTION_MOVE_TO
 
 
 def unpack_self(obs: Any) -> self_pb2.ProtoSelfState:
-    return cast(self_pb2.ProtoSelfState, obs[OBS_SELF])
+    return cast(self_pb2.ProtoSelfState, obs.self)
 
 
 def horizontal_distance(a: self_pb2.ProtoSelfState, b: self_pb2.ProtoSelfState) -> float:
@@ -39,7 +39,7 @@ def print_self(prefix: str, obs: Any) -> self_pb2.ProtoSelfState:
         f"vel=({state.vx:.3f}, {state.vy:.3f}, {state.vz:.3f}) "
         f"target_entity_id={state.target_entity_id} navigating={state.navigating}"
     )
-    header = obs["header"]
+    header = obs.header
     print(
         f"{prefix} header=[{header.last_action_status or '(none)'}] "
         f"{header.last_action_description or '(none)'} game_tick={header.game_tick}"
