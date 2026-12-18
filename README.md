@@ -124,7 +124,7 @@ Minecraft 服务端启动后会同时启动 gRPC 服务，默认监听 `localhos
 1. 从创造模式的 GymCraft 标签页取得 **Environment Tool** 和 **UUID Copier**。
 2. 使用 Environment Tool 右键已有 Mob，打开环境管理界面，选择 `simple_mob`、`parkour_mob`、`iron_mining`、`iron_golem_warden`、`general` 或 `mining` 环境。
 3. 在界面中设置六方向范围及方块、实体快照开关，然后挂载环境。默认六方向均为 0，表示空区域，仅捕获 agent 基线；挂载不加载场景。Shift + 右键移除环境。
-4. 使用 UUID Copier 右键同一 Mob，取得 Python 连接所需的实体 UUID。
+4. 使用 UUID Copier 右键同一 Mob，取得客户端连接所需的实体 UUID。
 
 也可以在服务器控制台或 RCON 中使用：
 
@@ -136,7 +136,22 @@ Minecraft 服务端启动后会同时启动 gRPC 服务，默认监听 `localhos
 
 `env create` 指定环境类型挂载已有 Mob；`env load` 从场景文件生成自带 agent、装备和世界区域，并自动首次 reset。加载优先使用同名磁盘场景，否则读取内置场景，例如 `/gymcraft env load iron_mining ~ ~ ~`。
 
-### 3. 连接 Python 客户端
+### 3. 选择客户端
+
+#### JavaScript / TypeScript
+
+本地开发需要 Node.js 22+、npm 和可在命令行调用的 `protoc`。在仓库根目录执行以下命令。
+
+```powershell
+cd src\main\typescript
+npm ci
+npm run build
+node examples/basic.mjs
+```
+
+不传参数时只列出已有环境。执行 `node examples/basic.mjs <实体UUID>` 会连接并重置该环境，执行一次空动作后关闭会话。详见 [Node.js 客户端文档](src/main/typescript/README.md)。
+
+#### Python
 
 从 PyPI 安装正式版本：
 
@@ -151,7 +166,7 @@ cd src\main\python
 uv sync
 ```
 
-### 4. 最小示例
+### 4. Python 最小示例
 
 ```python
 from gymcraft import GymCraftEnv
