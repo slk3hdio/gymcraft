@@ -31,4 +31,6 @@ message ProtoSelfState {
   string control_mode = 20;
   // 主手持物；空手时不设置该字段（与 menu 观测空槽不设置 item 的语义一致）。
   ProtoItemStackView main_hand_item = 21;
+  // agent 实体名称（自定义名）；无名称时不设置该字段。
+  string name = 22;
 }

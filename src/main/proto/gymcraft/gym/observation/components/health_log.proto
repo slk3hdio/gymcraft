@@ -15,6 +15,8 @@ message ProtoDamageRecord {
   string source_entity_type = 5;
   int32 source_entity_id = 6;
   string direct_entity_type = 7;
+  // 肇事者实体名称（自定义名或玩家游戏名，受伤时刻捕获）；无名称或未记录时不设置该字段。
+  string source_entity_name = 8;
 }
 
 // 自上次观测以来新增的伤害记录（时间升序，旧->新；观测读取后即清空）

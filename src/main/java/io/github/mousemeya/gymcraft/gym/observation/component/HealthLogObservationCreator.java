@@ -92,14 +92,19 @@ public class HealthLogObservationCreator extends AbstractObservationComponentCre
         int from = Math.max(0, entries.size() - this.maxRecords);
         for (int i = from; i < entries.size(); i++) {
             DamageLog.DamageEntry entry = entries.get(i);
-            builder.addDamageRecords(ProtoDamageRecord.newBuilder()
+            var record = ProtoDamageRecord.newBuilder()
                 .setGameTick(entry.gameTick())
                 .setHealthDamage(entry.healthDamage())
                 .setOriginalDamage(entry.originalDamage())
                 .setDamageType(entry.damageType())
                 .setSourceEntityType(entry.sourceEntityType())
                 .setSourceEntityId(entry.sourceEntityId())
-                .setDirectEntityType(entry.directEntityType()));
+                .setDirectEntityType(entry.directEntityType());
+            // 肇事者名称（受伤时刻捕获，如有）：无名称不设置
+            if (!entry.sourceEntityName().isEmpty()) {
+                record.setSourceEntityName(entry.sourceEntityName());
+            }
+            builder.addDamageRecords(record);
         }
         return builder.build();
     }

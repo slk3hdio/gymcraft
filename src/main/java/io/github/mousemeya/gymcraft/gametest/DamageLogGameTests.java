@@ -14,6 +14,7 @@ import com.google.protobuf.InvalidProtocolBufferException;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -107,6 +108,7 @@ public final class DamageLogGameTests {
                 assertEquals(helper, "generic", record.getDamageType(), "damage type mismatch");
                 assertEquals(helper, "", record.getSourceEntityType(), "generic damage should have no source entity");
                 assertEquals(helper, 0, record.getSourceEntityId(), "generic damage should have no source entity id");
+                assertEquals(helper, "", record.getSourceEntityName(), "generic damage should have no source entity name");
                 assertEquals(helper, "", record.getDirectEntityType(), "generic damage should have no direct entity");
                 // 游戏刻为正且不晚于本次观测的 header 游戏刻
                 long headerTick = damagedStep.get().getObservation().getHeader().getGameTick();
@@ -149,6 +151,7 @@ public final class DamageLogGameTests {
         Mob mob = MenuGameTestSupport.spawnAgent(helper, EntityType.HUSK, new BlockPos(5, 1, 5));
         // 攻击者：普通无自主 AI 僵尸，仅作为伤害来源实体（mobAttack 的肇事者与直接来源相同）
         Mob attacker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        attacker.setCustomName(Component.literal("Biter"));
         TestableEnv env = new TestableEnv(
             Identifier.fromNamespaceAndPath(GymCraft.MODID, "health_log_source_test"), mob);
         AtomicReference<StepResponse> damagedStep = new AtomicReference<>();
@@ -173,6 +176,8 @@ public final class DamageLogGameTests {
                     "source entity type mismatch");
                 assertEquals(helper, attacker.getId(), record.getSourceEntityId(),
                     "source entity network id mismatch");
+                assertEquals(helper, "Biter", record.getSourceEntityName(),
+                    "source entity custom name must be captured at damage time");
                 assertEquals(helper, "", record.getDirectEntityType(),
                     "direct entity equal to causing entity should not be duplicated");
                 helper.succeed();

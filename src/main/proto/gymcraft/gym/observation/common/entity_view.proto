@@ -22,4 +22,6 @@ message ProtoEntityView {
   // 当前生命值与最大生命值（仅 LivingEntity 有意义）。
   float health = 13;
   float max_health = 14;
+  // 实体名称（自定义命名牌的自定义名，或真实玩家的游戏名）；无名称时不设置该字段。
+  string name = 15;
 }

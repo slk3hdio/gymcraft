@@ -16,6 +16,7 @@ import net.minecraft.world.phys.AABB;
 import io.github.mousemeya.gymcraft.gym.EnvironmentRegionAware;
 import io.github.mousemeya.gymcraft.gym.ComponentOptionAware;
 import io.github.mousemeya.gymcraft.gym.env.ResetOptionValues;
+import io.github.mousemeya.gymcraft.gym.describe.EntityNames;
 import io.github.mousemeya.gymcraft.gym.observation.AbstractObservationComponentCreator;
 import io.github.mousemeya.gymcraft.gym.observation.ObservationComponentFactory;
 import io.github.mousemeya.gymcraft.gym.observation.proto.ProtoEntityView;
@@ -125,7 +126,7 @@ public class NearbyEntitiesObservationCreator extends AbstractObservationCompone
         }
 
         for (var entity : mob.level().getEntitiesOfClass(LivingEntity.class, aabb, e -> e != mob)) {
-            builder.addEntities(ProtoEntityView.newBuilder()
+            var view = ProtoEntityView.newBuilder()
                 .setEntityId(entity.getId())
                 .setEntityType(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString())
                 .setUuid(entity.getUUID().toString())
@@ -134,8 +135,13 @@ public class NearbyEntitiesObservationCreator extends AbstractObservationCompone
                 .setHostile(!entity.getType().getCategory().isFriendly())
                 .setAlly(entity.isAlliedTo(mob))
                 .setPlayer(entity instanceof Player).setItem(false)
-                .setHealth(entity.getHealth()).setMaxHealth(entity.getMaxHealth())
-                .build());
+                .setHealth(entity.getHealth()).setMaxHealth(entity.getMaxHealth());
+            // 名称（如有）：自定义名或玩家游戏名，无名称不设置
+            String name = EntityNames.nameOf(entity);
+            if (!name.isEmpty()) {
+                view.setName(name);
+            }
+            builder.addEntities(view.build());
         }
         return builder.build();
     }

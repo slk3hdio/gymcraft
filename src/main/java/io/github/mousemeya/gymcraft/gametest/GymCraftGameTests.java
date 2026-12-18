@@ -140,6 +140,8 @@ public final class GymCraftGameTests {
         TEST_FUNCTIONS.register("chat_observation_shows_recent_messages", () -> ChatObservationGameTests::chatObservationShowsRecentMessages);
         TEST_FUNCTIONS.register("chat_observation_reset_clears_history", () -> ChatObservationGameTests::chatObservationResetClearsHistory);
         TEST_FUNCTIONS.register("damage_log_incremental", () -> DamageLogGameTests::healthLogObservesDamageBetweenObservations);
+        TEST_FUNCTIONS.register("damage_log_source_entity", () -> DamageLogGameTests::healthLogRecordsDamageSourceEntity);
+        TEST_FUNCTIONS.register("entity_name_in_observations", () -> EntityNameGameTests::entityObservationsReportEntityNames);
         TEST_FUNCTIONS.register("world_state_biome_and_structure", () -> ChatObservationGameTests::worldStateReportsBiomeAndStructure);
         TEST_FUNCTIONS.register("world_state_structure_inside_piece", () -> ChatObservationGameTests::worldStateReportsStructureInsidePiece);
         TEST_FUNCTIONS.register("nearby_items_observation_lists_item", () -> PickupGameTests::nearbyItemsObservationListsItem);

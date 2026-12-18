@@ -597,6 +597,16 @@ class ObservationAndContextTests(unittest.TestCase):
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertNotIn("New message received", text)
 
+    def test_entity_names_in_observation(self) -> None:
+        """自身和附近实体仅在有名称时渲染名称，未命名实体不显示空标签。"""
+        observation = _observation()
+        observation["gymcraft:self"].name = "AgentName"
+        observation["gymcraft:nearby_entities"].entities[0].name = "Bob"
+        text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
+        self.assertRegex(text, r"(?m)^self: .* name=AgentName$")
+        self.assertRegex(text, r"(?m)^2 minecraft:cow .* name=Bob$")
+        self.assertNotRegex(text, r"(?m)^1 minecraft:skeleton .* name=")
+
     def test_health_log_incremental_format(self) -> None:
         """伤害日志应渲染增量标题与记录字段；组件缺席时不渲染。"""
         observation = _observation()
@@ -609,13 +619,14 @@ class ObservationAndContextTests(unittest.TestCase):
                     damage_type="minecraft:mob_attack",
                     source_entity_type="minecraft:zombie",
                     source_entity_id=42,
+                    source_entity_name="Biter",
                 ),
             ]
         )
         text = ContextAssembler(ActionParser()).render_observation(observation, full=True)
         self.assertIn("You got hurt!", text)
         self.assertIn(
-            "[tick:5] HP-3 (original=4) type:minecraft:mob_attack from<minecraft:zombie#42>",
+            "[tick:5] HP-3 (original=4) type:minecraft:mob_attack from<minecraft:zombie#42> name=Biter",
             text,
         )
 

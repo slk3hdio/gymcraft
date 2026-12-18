@@ -30,7 +30,8 @@ public final class DamageLog {
         String damageType,
         String sourceEntityType,
         int sourceEntityId,
-        String directEntityType
+        String directEntityType,
+        String sourceEntityName
     ) {
     }
 

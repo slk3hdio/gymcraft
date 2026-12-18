@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n1gymcraft/gym/observation/common/entity_view.proto\x12\x18gymcraft.gym.observation\"\xeb\x01\n\x0fProtoEntityView\x12\x11\n\tentity_id\x18\x01 \x01(\x05\x12\x13\n\x0b\x65ntity_type\x18\x02 \x01(\t\x12\x0c\n\x04uuid\x18\x03 \x01(\t\x12\t\n\x01x\x18\x04 \x01(\x01\x12\t\n\x01y\x18\x05 \x01(\x01\x12\t\n\x01z\x18\x06 \x01(\x01\x12\x10\n\x08\x64istance\x18\x07 \x01(\x01\x12\x0e\n\x06living\x18\x08 \x01(\x08\x12\x0f\n\x07hostile\x18\t \x01(\x08\x12\x0c\n\x04\x61lly\x18\n \x01(\x08\x12\x0e\n\x06player\x18\x0b \x01(\x08\x12\x0c\n\x04item\x18\x0c \x01(\x08\x12\x0e\n\x06health\x18\r \x01(\x02\x12\x12\n\nmax_health\x18\x0e \x01(\x02\x42G\n2io.github.mousemeya.gymcraft.gym.observation.protoB\x0f\x45ntityViewProtoP\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n1gymcraft/gym/observation/common/entity_view.proto\x12\x18gymcraft.gym.observation\"\xf9\x01\n\x0fProtoEntityView\x12\x11\n\tentity_id\x18\x01 \x01(\x05\x12\x13\n\x0b\x65ntity_type\x18\x02 \x01(\t\x12\x0c\n\x04uuid\x18\x03 \x01(\t\x12\t\n\x01x\x18\x04 \x01(\x01\x12\t\n\x01y\x18\x05 \x01(\x01\x12\t\n\x01z\x18\x06 \x01(\x01\x12\x10\n\x08\x64istance\x18\x07 \x01(\x01\x12\x0e\n\x06living\x18\x08 \x01(\x08\x12\x0f\n\x07hostile\x18\t \x01(\x08\x12\x0c\n\x04\x61lly\x18\n \x01(\x08\x12\x0e\n\x06player\x18\x0b \x01(\x08\x12\x0c\n\x04item\x18\x0c \x01(\x08\x12\x0e\n\x06health\x18\r \x01(\x02\x12\x12\n\nmax_health\x18\x0e \x01(\x02\x12\x0c\n\x04name\x18\x0f \x01(\tBG\n2io.github.mousemeya.gymcraft.gym.observation.protoB\x0f\x45ntityViewProtoP\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,5 +33,5 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n2io.github.mousemeya.gymcraft.gym.observation.protoB\017EntityViewProtoP\001'
   _globals['_PROTOENTITYVIEW']._serialized_start=80
-  _globals['_PROTOENTITYVIEW']._serialized_end=315
+  _globals['_PROTOENTITYVIEW']._serialized_end=329
 # @@protoc_insertion_point(module_scope)
