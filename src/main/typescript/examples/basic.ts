@@ -1,12 +1,19 @@
-import { actions, GymCraftEnv, listEnvironments, type Action, type StepResult } from "../dist/index.js";
+import { parseArgs } from "node:util";
+import { actions, GymCraftEnv, listEnvironments, loadEnvironmentConfig, type Action, type StepResult } from "../dist/index.js";
 
-const [uuid, address] = process.argv.slice(2);
-if (!uuid) {
-  console.table(await listEnvironments(address));
+const { values, positionals: [entityUuid, address] } = parseArgs({
+  options: { "environment-config": { type: "string" } },
+  allowPositionals: true,
+});
+const path = values["environment-config"];
+const config = loadEnvironmentConfig(path);
+// 无参数时始终只列举。显式指定配置文件时可用文件内的 UUID 进入环境。
+if (!entityUuid && (!path || !config.environment.entityUuid)) {
+  console.table(await listEnvironments(address ?? config.environment.address));
 } else {
-  const env = await GymCraftEnv.connect(uuid, address);
+  const env = await GymCraftEnv.connect(config, { entityUuid, address });
   try {
-    const { observation } = await env.reset({ seed: 42 });
+    const { observation } = await env.reset(config.reset);
     console.log("初始游戏刻", observation.header.gameTick);
     const batch: Action[] = [actions.noop()];
     // 仅当环境支持查看且自身位置可见时，查看脚下的方块。

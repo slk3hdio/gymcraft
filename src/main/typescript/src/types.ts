@@ -25,6 +25,18 @@ export interface ResetOptions {
   options?: JsonObject;
 }
 
+/** 从 [environment] 读取的连接参数，实体 UUID 也可以在连接时提供。 */
+export interface EnvironmentConfig {
+  address: string;
+  entityUuid?: string;
+}
+
+/** 与 Python 共用的环境配置，reset 可直接传给 GymCraftEnv.reset。 */
+export interface GymCraftConfig {
+  environment: EnvironmentConfig;
+  reset: ResetOptions & { options: JsonObject };
+}
+
 export interface StepOptions {
   /** 整批动作共享的游戏内超时秒数，非正数表示不限时。 */
   timeoutSeconds?: number;

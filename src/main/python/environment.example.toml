@@ -1,5 +1,5 @@
-# GymCraft Python 端环境示例配置（TOML）。
-# 复制到运行目录并命名为 environment.toml；未传 --environment-config 时默认读取该文件。
+# GymCraft Python 和 TypeScript 客户端共用的环境配置（TOML）。
+# 复制为运行目录下的 .gymcraft/environment.toml。未传 --environment-config 时默认读取该文件。
 # 文件不存在时 demo 会自动创建精简模板；命令行显式参数优先于配置文件。
 
 # GymCraftEnv 的创建参数；entity_uuid 可省略，由命令行位置参数提供。

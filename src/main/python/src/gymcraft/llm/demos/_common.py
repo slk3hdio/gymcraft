@@ -16,11 +16,11 @@ def add_common_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("entity_uuid", nargs="?", help="受控实体 UUID（省略时取配置文件 environment.entity_uuid）")
     parser.add_argument(
         "--environment-config",
-        help="环境 TOML 路径（默认当前运行目录下的 environment.toml，不存在时自动创建）",
+        help="环境 TOML 路径（默认当前运行目录下的 .gymcraft/environment.toml，不存在时自动创建）",
     )
     parser.add_argument(
         "--llm-config", dest="llm_path",
-        help="LLM TOML 路径（默认当前运行目录下的 llm.toml，不存在时自动创建）",
+        help="LLM TOML 路径（默认当前运行目录下的 .gymcraft/llm.toml，不存在时自动创建）",
     )
     parser.add_argument("--task", help="指定任务提示（省略时取 llm.toml 中的 task）")
     parser.add_argument("--address", help="GymCraft gRPC 地址（省略时取配置文件 environment.address）")

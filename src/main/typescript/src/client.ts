@@ -3,11 +3,11 @@ import {
   GymEnvServiceClient, ProtocolVersion, type ConnectResponse, type ListEnvironmentsResponse, type ResetResponse, type StepResponse,
 } from "./generated/gymcraft/gym/rpc/env_service.js";
 import { unpackObservation } from "./observations.js";
+import { DEFAULT_ADDRESS, validateSeed } from "./config.js";
 import type {
-  Action, ComponentSpaceSet, EnvironmentInfo, JsonObject, ResetOptions, ResetResult, StepOptions, StepResult,
+  Action, ComponentSpaceSet, EnvironmentConfig, EnvironmentInfo, GymCraftConfig, JsonObject,
+  ResetOptions, ResetResult, StepOptions, StepResult,
 } from "./types.js";
-
-const DEFAULT_ADDRESS = "localhost:50051";
 
 /** 用给定地址创建独立的明文通道，禁用请求重试，避免重复执行动作。 */
 function openClient(address: string): GymEnvServiceClient {
@@ -67,8 +67,19 @@ export class GymCraftEnv {
   }
 
   /** 根据实体 UUID 和地址连接已有环境，返回未自动重置的会话。 */
-  static async connect(entityUuid: string, address = DEFAULT_ADDRESS): Promise<GymCraftEnv> {
-    if (!entityUuid.trim()) throw new TypeError("未提供实体 UUID");
+  static connect(entityUuid: string, address?: string): Promise<GymCraftEnv>;
+  /** 使用共享环境配置建立会话，显式给出的 UUID 和地址优先于文件值。 */
+  static connect(config: GymCraftConfig, overrides?: Partial<EnvironmentConfig>): Promise<GymCraftEnv>;
+  /** 统一解析两种连接方式，重置参数由调用方在 reset 时显式传入。 */
+  static async connect(
+    target: string | GymCraftConfig,
+    params?: string | Partial<EnvironmentConfig>,
+  ): Promise<GymCraftEnv> {
+    const base = typeof target === "string" ? { entityUuid: target, address: DEFAULT_ADDRESS } : target.environment;
+    const overrides = typeof params === "string" ? { address: params } : params;
+    const entityUuid = overrides?.entityUuid ?? base.entityUuid;
+    const address = overrides?.address ?? base.address;
+    if (!entityUuid?.trim()) throw new TypeError("未提供实体 UUID，请传入参数或配置 environment.entity_uuid");
     const client = openClient(address);
     try {
       const response: ConnectResponse = await unary(client.connect.bind(client), {
@@ -97,9 +108,7 @@ export class GymCraftEnv {
   /** 根据可选的种子和环境参数重置，返回初始观测及调试信息。 */
   async reset({ seed, options = {} }: ResetOptions = {}): Promise<ResetResult> {
     const sessionId = this.#requireSession();
-    if (seed !== undefined && (!Number.isInteger(seed) || seed < -2147483648 || seed > 2147483647)) {
-      throw new RangeError("seed 必须为 int32 整数");
-    }
+    if (seed !== undefined) validateSeed(seed);
     const result: ResetResponse = await unary(this.client.reset.bind(this.client), { sessionId, seed, options });
     return { observation: unpackObservation(result.observation), info: result.info ?? {} };
   }

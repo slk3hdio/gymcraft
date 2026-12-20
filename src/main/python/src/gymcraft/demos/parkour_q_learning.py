@@ -128,7 +128,7 @@ def main() -> None:
     parser.add_argument("entity_uuid", nargs="?", help="受控实体 UUID（省略时取配置文件 environment.entity_uuid）")
     parser.add_argument(
         "--environment-config",
-        help="环境 TOML 路径（默认当前运行目录下的 environment.toml，不存在时自动创建）",
+        help="环境 TOML 路径（默认当前运行目录下的 .gymcraft/environment.toml，不存在时自动创建）",
     )
     parser.add_argument("--address", help="GymCraft gRPC 地址（省略时取配置文件 environment.address）")
     parser.add_argument("--block", default="minecraft:stone")

@@ -1,8 +1,16 @@
-import { actions, type GymCraftEnv, type Observation, type StepResult } from "../dist/index.js";
+import {
+  actions, GymCraftEnv, loadEnvironmentConfig, type GymCraftConfig, type Observation, type StepResult,
+} from "../dist/index.js";
 
 // 只参与 tsc 检查，验证公开类型和互斥分支。
 declare const obs: Observation;
 declare const env: GymCraftEnv;
+const config: GymCraftConfig = loadEnvironmentConfig();
+const connection: Promise<GymCraftEnv> = GymCraftEnv.connect(config, { entityUuid: "a" });
+GymCraftEnv.connect("a", config.environment.address);
+env.reset(config.reset);
+// @ts-expect-error TOML 的 entity_uuid 在类型接口中使用驼峰命名
+GymCraftEnv.connect(config, { entity_uuid: "a" });
 const tick: bigint = obs.header.gameTick;
 const entityId: number | undefined = obs.nearbyEntities?.entities[0]?.entityId;
 const result: Promise<StepResult> = env.step([actions.jump(), actions.noop()] as const);

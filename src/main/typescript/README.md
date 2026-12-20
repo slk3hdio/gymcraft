@@ -14,7 +14,7 @@ npm run build
 node examples/basic.mjs
 ```
 
-最后一条命令列出 `localhost:50051` 上的环境，按实体 UUID 排序。若列表为空，请先在游戏里使用环境工具或 `/gymcraft env create` 挂载环境。选择一个可重置的空闲环境，将下面的占位符替换为它的 UUID。
+最后一条命令读取当前目录的 `.gymcraft/environment.toml`，文件缺失时创建默认模板。无参数运行只列出指定地址（默认 `localhost:50051`）上的环境，即使文件中有 UUID 也不会重置。若列表为空，请先在游戏里使用环境工具或 `/gymcraft env create` 挂载环境。选择一个可重置的空闲环境，将下面的占位符替换为它的 UUID。
 
 ```powershell
 node examples/basic.mjs <实体UUID> localhost:50051
@@ -22,6 +22,35 @@ node --experimental-strip-types examples/basic.ts <实体UUID> localhost:50051
 ```
 
 两个示例传入 UUID 后都会调用 `reset`，这会恢复游戏内的环境基线。TS 示例直接运行需支持 `--experimental-strip-types` 的 Node.js 版本，例如 22.19。也可以在自己的 TS 工程中导入构建好的 JS，类型声明位于同目录。
+
+## 与 Python 共用环境配置
+
+两个客户端都从进程当前工作目录读取 `.gymcraft/environment.toml`。可直接使用 [共用示例](../python/environment.example.toml)。如果 Python 在 `src/main/python` 运行，进入 `src/main/typescript` 后可直接指定同一份文件，无需复制。
+
+```powershell
+node examples/basic.mjs --environment-config ../python/.gymcraft/environment.toml
+node --experimental-strip-types examples/basic.ts --environment-config ../python/.gymcraft/environment.toml
+```
+
+**显式指定文件且其中有 `environment.entity_uuid` 时，两个示例都会连接并重置该实体。** 未提供 UUID 时只列举环境。可在命令末尾追加 `<实体UUID> [地址]` 覆盖文件中的连接参数。
+
+```js
+import { GymCraftEnv, loadEnvironmentConfig } from "./dist/index.js";
+
+const config = loadEnvironmentConfig("../python/.gymcraft/environment.toml");
+const env = await GymCraftEnv.connect(config);
+try {
+  const { observation } = await env.reset(config.reset);
+  console.log(observation.header.gameTick);
+} finally {
+  await env.close();
+}
+```
+
+- `loadEnvironmentConfig(path?)` 同步读入配置，路径省略时使用 `.gymcraft/environment.toml`。文件缺失时自动创建父目录和模板，已有文件不会被覆盖。
+- TOML 中的 `environment.entity_uuid` 映射为 `config.environment.entityUuid`，也可通过 `GymCraftEnv.connect(config, { entityUuid, address })` 覆盖。列举环境使用 `listEnvironments(config.environment.address)`。
+- 和 Python 一样，连接后显式调用 `env.reset(config.reset)` 才会发送配置中的种子和选项。`reset.seed` 为可选 int32 整数，`reset.options` 中的键名原样透传，组件 ID 可以带 `gymcraft:` 前缀。
+- 文件顶层仅接受 `[environment]` 和 `[reset]`。任务提示词与模型参数归 Python 的 `.gymcraft/llm.toml` 管理。
 
 ## 连接与交互
 

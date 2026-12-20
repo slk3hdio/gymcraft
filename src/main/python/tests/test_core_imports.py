@@ -24,7 +24,8 @@ config = gymcraft.load_environment_config()
 assert config == gymcraft.GymCraftConfig()
 assert not hasattr(config, "task") and not hasattr(config, "llm")
 assert not hasattr(gymcraft, "LLMGymCraftEnv")
-assert Path("environment.toml").is_file() and not Path("llm.toml").exists()
+assert Path(".gymcraft/environment.toml").is_file() and not Path(".gymcraft/llm.toml").exists()
+assert not Path("environment.toml").exists() and not Path("llm.toml").exists()
 action = gymcraft.make_action("gymcraft:noop", ProtoNoop())
 assert gymcraft.make_step_request("session", action).actions[0] == action
 for name in ("gymcraft.llm", "jinja2", "openai", "dotenv", "mcp"):

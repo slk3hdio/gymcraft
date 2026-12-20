@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from contextlib import chdir
 from pathlib import Path
 from unittest.mock import patch
 
@@ -149,12 +150,12 @@ class DefaultValueTests(ConfigTestCase):
 
 # 覆盖双默认路径、缺失自动创建与已有文件保留。
 class DefaultConfigPathTests(ConfigTestCase):
-    """省略 path 时应使用运行目录下的 environment.toml 与 llm.toml。"""
+    """省略 path 时应使用运行目录下 .gymcraft 中的环境与 LLM 配置。"""
 
     def test_default_paths_point_to_working_directory(self) -> None:
-        """两个默认路径均为进程当前工作目录下的对应文件。"""
-        self.assertEqual(Path.cwd() / "environment.toml", DEFAULT_ENVIRONMENT_CONFIG_PATH)
-        self.assertEqual(Path.cwd() / "llm.toml", DEFAULT_LLM_CONFIG_PATH)
+        """两个相对路径均指向进程工作目录下的 .gymcraft。"""
+        self.assertEqual(Path(".gymcraft/environment.toml"), DEFAULT_ENVIRONMENT_CONFIG_PATH)
+        self.assertEqual(Path(".gymcraft/llm.toml"), DEFAULT_LLM_CONFIG_PATH)
 
     def test_load_without_paths_reads_default_files(self) -> None:
         """两个默认文件存在时应分别加载各自内容。"""
@@ -180,12 +181,12 @@ class DefaultConfigPathTests(ConfigTestCase):
         """默认文件不存在时自动创建，生成内容可立即解析为默认配置。"""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            environment_path = root / "environment.toml"
-            llm_path = root / "llm.toml"
-            with (
-                patch("gymcraft.config.DEFAULT_ENVIRONMENT_CONFIG_PATH", environment_path),
-                patch("gymcraft.llm.config.DEFAULT_LLM_CONFIG_PATH", llm_path),
-            ):
+            environment_path = root / ".gymcraft" / "environment.toml"
+            llm_path = root / ".gymcraft" / "llm.toml"
+            # 切换到新的运行目录后，旧目录布局中的文件不应再参与默认加载。
+            (root / "environment.toml").write_text("invalid TOML", encoding="utf-8")
+            (root / "llm.toml").write_text("invalid TOML", encoding="utf-8")
+            with chdir(root):
                 config = load_environment_config()
                 self.assertFalse(llm_path.exists())
                 llm = load_llm_config()

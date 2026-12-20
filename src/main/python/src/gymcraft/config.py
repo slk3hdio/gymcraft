@@ -11,8 +11,8 @@ from gymcraft import _toml
 
 # 默认 gRPC 地址；与 GymCraftEnv 构造器默认值保持一致。
 DEFAULT_ADDRESS = "localhost:50051"
-# 默认配置文件：进程当前工作目录下的 environment.toml。
-DEFAULT_ENVIRONMENT_CONFIG_PATH = Path.cwd() / "environment.toml"
+# 环境配置与 LLM 配置共用运行目录下的 .gymcraft 目录。
+DEFAULT_ENVIRONMENT_CONFIG_PATH = _toml.DEFAULT_CONFIG_DIR / "environment.toml"
 # 自动创建的环境配置只写内置默认值，实体 UUID 留待用户填写。
 ENVIRONMENT_CONFIG_TEMPLATE = """\
 # GymCraft 环境配置。
@@ -87,7 +87,7 @@ def load_environment_config(path: str | Path | None = None) -> GymCraftConfig:
     """加载环境配置；目标文件不存在时先写入默认模板。
 
     参数:
-        path: 可选环境配置路径，缺省为运行目录下的 ``environment.toml``。
+        path: 可选环境配置路径，缺省为运行目录下的 ``.gymcraft/environment.toml``。
     返回:
         环境配置对象。
     """

@@ -10,7 +10,7 @@ from gymcraft import _toml
 from gymcraft.llm.types import LAST_ACTIONS_FIELD
 from gymcraft.types import OBS_CHAT, OBS_HEALTH_LOG
 
-DEFAULT_LLM_CONFIG_PATH = Path.cwd() / "llm.toml"
+DEFAULT_LLM_CONFIG_PATH = _toml.DEFAULT_CONFIG_DIR / "llm.toml"
 # LLM 配置不含环境字段；API key 等敏感值优先通过环境变量提供。
 LLM_CONFIG_TEMPLATE = """\
 # GymCraft LLM 配置。
@@ -175,7 +175,7 @@ def load_llm_config(path: str | Path | None = None) -> LLMEnvConfig:
     """加载 LLM 配置；目标文件不存在时先写入默认模板。
 
     参数:
-        path: 可选 LLM 配置路径，缺省为运行目录下的 ``llm.toml``。
+        path: 可选 LLM 配置路径，缺省为运行目录下的 ``.gymcraft/llm.toml``。
     返回:
         LLM wrapper 与 Chat Completions 配置对象。
     """

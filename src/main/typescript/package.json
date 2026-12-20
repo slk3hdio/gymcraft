@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.17.0",
-    "@grpc/grpc-js": "^1.14.7"
+    "@grpc/grpc-js": "^1.14.7",
+    "smol-toml": "^1.9.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

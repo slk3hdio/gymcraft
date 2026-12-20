@@ -149,7 +149,9 @@ npm run build
 node examples/basic.mjs
 ```
 
-不传参数时只列出已有环境。执行 `node examples/basic.mjs <实体UUID>` 会连接并重置该环境，执行一次空动作后关闭会话。详见 [Node.js 客户端文档](src/main/typescript/README.md)。
+不传参数时只列出已有环境。执行 `node examples/basic.mjs <实体UUID>` 会连接并重置该环境，执行一次空动作后关闭会话。
+
+TypeScript 和 Python 共用 [environment.toml](src/main/python/environment.example.toml) 格式，默认读取运行目录下的 `.gymcraft/environment.toml`。若 Python 在 `src/main/python` 下运行，可用 `node examples/basic.mjs --environment-config ../python/.gymcraft/environment.toml` 读取同一份文件。文件中配置了实体 UUID 时，该命令会连接并重置对应环境。详见 [Node.js 客户端文档](src/main/typescript/README.md#与-python-共用环境配置)。
 
 #### Python
 
@@ -216,7 +218,7 @@ gymcraft-demo --help
 
 基础安装可运行 `parkour`。另外三个演示需要 `pip install "gymcraft[llm]"`，使用 MCP 服务请安装 `gymcraft[mcp]`。通过 `gymcraft-demo <demo> --help` 查看完整参数。
 
-演示默认读取运行目录下的 [environment.toml](src/main/python/environment.example.toml)，LLM 演示还读取 [llm.toml](src/main/python/llm.example.toml)。缺失的文件会自动创建。环境文件保存连接、实体 UUID 和 reset 参数，任务描述 `task` 与模型参数放在 LLM 文件中。旧项目可参阅 [Python 客户端迁移说明](src/main/python/README.md#从旧接口迁移)。
+演示默认读取运行目录下的 [.gymcraft/environment.toml](src/main/python/environment.example.toml)，LLM 演示还读取 [.gymcraft/llm.toml](src/main/python/llm.example.toml)。缺失的文件会自动创建。环境文件保存连接、实体 UUID 和 reset 参数，任务描述 `task` 与模型参数放在 LLM 文件中。旧项目可参阅 [Python 客户端迁移说明](src/main/python/README.md#从旧接口迁移)。
 
 源码仓库的 `src/main/python/debug/` 目录还包含移动、攻击、方块和菜单等动作的专项调试脚本。
 

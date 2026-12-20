@@ -7,6 +7,9 @@ from collections.abc import Collection
 from pathlib import Path
 from typing import Any, cast
 
+# 保持相对路径，按加载时的工作目录查找两类配置。
+DEFAULT_CONFIG_DIR = Path(".gymcraft")
+
 
 # 按给定路径独占创建模板，返回实际使用的路径。
 def ensure_config_file(path: Path, template: str) -> Path:

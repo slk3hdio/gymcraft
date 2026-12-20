@@ -37,6 +37,7 @@ bin/
 .claude/
 .zcode/
 .codex/
+.dsh/
 
 ### Mac OS ###
 .DS_Store
@@ -51,6 +52,9 @@ repo/
 .metals/
 
 ### Local environment ###
+.gymcraft/
+environment.toml
+llm.toml
 .env
 .env.*
 !.env.example

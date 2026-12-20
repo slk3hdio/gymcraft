@@ -1,5 +1,5 @@
 # GymCraft Python 端 LLM 示例配置（TOML）。
-# 复制到运行目录并命名为 llm.toml；未传 --llm-config 时 LLM demo 默认读取该文件。
+# 复制为运行目录下的 .gymcraft/llm.toml。未传 --llm-config 时 LLM demo 默认读取该文件。
 # 文件不存在时 demo 会自动创建精简模板；命令行显式参数优先于配置文件。
 
 # 默认任务提示词；命令行 --task 可覆盖。

@@ -60,7 +60,7 @@ class DemoConfigTests(unittest.TestCase):
         # 默认路径指向不存在的临时文件，以覆盖 demo 启动时的自动创建行为。
         temporary_directory = tempfile.TemporaryDirectory()
         self.addCleanup(temporary_directory.cleanup)
-        root = Path(temporary_directory.name)
+        root = Path(temporary_directory.name) / ".gymcraft"
         self.default_environment_path = root / "environment.toml"
         self.default_llm_path = root / "llm.toml"
         environment_patch = patch(
@@ -97,7 +97,7 @@ class DemoConfigTests(unittest.TestCase):
         return entry.call_args.args[0]
 
     def test_default_config_files_are_loaded_without_flags(self) -> None:
-        """未传配置参数时读取运行目录下的 environment.toml 与 llm.toml。"""
+        """未传配置参数时读取运行目录下 .gymcraft 中的环境与 LLM 配置。"""
         environment_path = Path(
             write_config('[environment]\naddress = "default:1"\n')
         )

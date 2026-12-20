@@ -159,7 +159,7 @@ common config 中的 `rpcEnabled` 和 `rpcPort` 控制服务启用状态与端�
 
 Python 包位于 `src/main/python/src/gymcraft`。核心包含同步和异步 gRPC 客户端、环境配置和协议类型。`reset()` 返回二元组，`step()` 返回 Gymnasium 五元组。
 
-`gymcraft.llm` 依赖核心客户端，核心模块不得导入 LLM 子包。`gymcraft.config` 读取 `environment.toml`，`gymcraft.llm.config` 读取 `llm.toml`（含 `task`）。共用的 TOML 校验位于 `_toml.py`。参见 [配置与迁移说明](../../src/main/python/README.md#从旧接口迁移)。
+`gymcraft.llm` 依赖核心客户端，核心模块不得导入 LLM 子包。默认路径相对于运行目录，`gymcraft.config` 读取 `.gymcraft/environment.toml`，`gymcraft.llm.config` 读取 `.gymcraft/llm.toml`（含 `task`）。共用的 TOML 校验位于 `_toml.py`。参见 [配置与迁移说明](../../src/main/python/README.md#从旧接口迁移)。
 
 `uv sync` 默认安装所有开发依赖。用 `uv run --no-dev gymcraft-demo parkour --help` 检查基础安装。分发包分别用 `gymcraft[llm]` 和 `gymcraft[mcp]` 启用 LLM 演示与 MCP 服务，后者包含前者的全部依赖。
 

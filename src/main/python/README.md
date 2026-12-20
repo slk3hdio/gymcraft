@@ -177,9 +177,11 @@ uv run python debug/interesting_blocks_debug.py <entity_uuid> --add minecraft:di
 
 ## 配置文件（TOML）
 
-`load_environment_config()` 读取运行目录中的 `environment.toml`，包含 gRPC 连接和 reset 参数。`gymcraft.llm.load_llm_config()` 单独读取 `llm.toml`，包含任务、历史、渲染和模型参数。每个函数只为自己读取的文件创建缺失模板。演示命令支持 `--environment-config` 和 `--llm-config` 指定路径，跑酷只使用前者。
+`load_environment_config()` 读取运行目录下的 `.gymcraft/environment.toml`，包含 gRPC 连接和 reset 参数。`gymcraft.llm.load_llm_config()` 单独读取 `.gymcraft/llm.toml`，包含任务、历史、渲染和模型参数。每个函数只为自己读取的文件创建缺失模板。演示命令支持 `--environment-config` 和 `--llm-config` 指定路径，跑酷只使用前者。
 
 ### 从旧接口迁移
+
+使用默认路径时，请把原先放在运行目录根部的 `environment.toml` 和 `llm.toml` 移入 `.gymcraft/`。显式指定的路径仍按原样使用。
 
 1. 将 `LLMGymCraftEnv`、`AsyncLLMGymCraftEnv`、`LLMEnvConfig`、`RenderConfig`、`CompletionsConfig` 和 `load_llm_config` 的导入改为 `from gymcraft.llm import ...`。`LAST_ACTIONS_FIELD` 也由该子包导出。
 2. 用两个独立的加载函数替换 `load_configs()`。`GymCraftConfig` 仅保留 `environment` 和 `reset`，原来的 `config.llm` 改用独立的 `LLMEnvConfig`。
@@ -280,7 +282,7 @@ gymcraft-demo llm-chat `
   --task "找到最近的箱子并查看其中的物品"
 ```
 
-也可以把地址与 reset 参数写入 `environment.toml`，把任务、LLM wrapper 与 Chat Completions 参数写入 `llm.toml` 后直接运行（实体 UUID 也可写在环境配置里）：
+也可以把地址与 reset 参数写入 `.gymcraft/environment.toml`，把任务、LLM wrapper 与 Chat Completions 参数写入 `.gymcraft/llm.toml` 后直接运行（实体 UUID 也可写在环境配置里）：
 
 ```powershell
 gymcraft-demo llm-chat
@@ -296,8 +298,8 @@ demo 使用通用的 `client.chat.completions.create(model=..., messages=...)` �
 ```powershell
 gymcraft-demo iron-mining `
   <entity_uuid> `
-  --environment-config environment.toml `
-  --llm-config llm.toml `
+  --environment-config .gymcraft/environment.toml `
+  --llm-config .gymcraft/llm.toml `
   --trace traces/iron-mining.jsonl
 ```
 
