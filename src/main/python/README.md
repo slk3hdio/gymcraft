@@ -2,7 +2,7 @@
 
 本目录是 GymCraft 的基础 Python SDK，提供同步/异步 gRPC 客户端、环境配置与协议类型，发布为 PyPI 包 `gymcraft`。LLM 工具包（动作 DSL、观测渲染、Chat Completions 封装、LLM 演示与 MCP 服务）已迁移到独立仓库 [gymcraft-llm](https://github.com/slk3hdio/gymcraft-llm) 的 `python/` 子包，PyPI 分发名为 `gymcraft-llm`、导入名为 `gymcraft_llm`。
 
-Python 包仅使用 GymCraft 版本号（如 `gymcraft==1.3.0`），不带 Minecraft 版本后缀，默认兼容同一 GymCraft 版本的所有 MC 适配版本。GitHub Release 与模组附件使用 `<GymCraft版本>+mc<MC版本>` 命名；同一个 Python 版本只向 PyPI 发布一次。
+Python 包仅使用 GymCraft 版本号（如 `gymcraft==1.3.0`），不带 Minecraft 版本后缀，默认兼容同一 GymCraft 版本的所有 MC 适配版本。GitHub Release 与模组附件使用 `<GymCraft版本>+mc<MC版本>` 命名；Python 包由独立的 `py-v<GymCraft版本>` tag 触发 `.github/workflows/python.yml` 发布，与模组 Release 事件无关；同一个 Python 版本只向 PyPI 发布一次。
 
 ## 安装
 

@@ -8,7 +8,7 @@ JavaScript 和 TypeScript 共用一个 ESM 入口，直接连接游戏内的 Gym
 npm install gymcraft
 ```
 
-版本号与主模组及 PyPI 包 `gymcraft` 保持一致；同一版本可能对应多个 Minecraft 适配发行版，npm 上只发布一次。
+版本号与主模组及 PyPI 包 `gymcraft` 保持一致；同一版本可能对应多个 Minecraft 适配发行版，npm 上只发布一次。npm 包由独立的 `ts-v<GymCraft版本>` tag 触发 `.github/workflows/typescript.yml` 发布，与模组 Release 事件无关。
 
 ```js
 import { GymCraftEnv } from "gymcraft";

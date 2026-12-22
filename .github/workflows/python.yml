@@ -3,10 +3,10 @@ name: Python
 on:
   push:
     branches: [master]
+    # 只由独立的 Python SDK 发布 tag 触发 PyPI 发布，与模组 Release 事件解耦。
+    tags: ['py-v*']
   pull_request:
-  # 发布 GitHub Release 时，先执行检查和打包，再上传 PyPI。
-  release:
-    types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,6 +15,7 @@ jobs:
   typecheck-and-package:
     name: Typecheck and package Python client
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
@@ -62,24 +63,35 @@ jobs:
   # 发布任务只下载已验证的构建产物，并通过 OIDC 获取短期凭据。
   publish:
     name: Publish Python client to PyPI
-    if: github.event_name == 'release'
+    if: startsWith(github.ref, 'refs/tags/py-v')
     needs: typecheck-and-package
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: pypi
       url: https://pypi.org/p/gymcraft
     permissions:
+      contents: read
       id-token: write
 
     steps:
+      - name: Checkout for version check
+        uses: actions/checkout@v4
+
       - name: Download Python distributions
         uses: actions/download-artifact@v4
         with:
           name: gymcraft-python-dist
           path: dist/
 
+      - name: Verify tag version matches pyproject.toml
+        run: |
+          VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('src/main/python/pyproject.toml', 'rb'))['project']['version'])")
+          test "$GITHUB_REF_NAME" = "py-v$VERSION"
+          echo "已校验 tag $GITHUB_REF_NAME 与 PyPI 版本 $VERSION 一致"
+
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          # 不同 MC 发行版共享同一 Python 版本，已上传的分发文件直接跳过。
+          # 重复推送同一版本 tag 时跳过已存在的分发文件。
           skip-existing: true

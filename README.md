@@ -104,7 +104,7 @@ flowchart LR
 | 26.1.2 | 26.1.2.95 | 25 | [`v1.3.3+mc26.1.2`](https://github.com/slk3hdio/gymcraft/releases/tag/v1.3.3%2Bmc26.1.2) |
 | 1.21.1 | 21.1.250 | 21 | [`v1.3.2+mc1.21.1`](https://github.com/slk3hdio/gymcraft/releases/tag/v1.3.2%2Bmc1.21.1) |
 
-Release 和模组附件统一使用 `<GymCraft版本>+mc<MC版本>` 命名，例如 `v1.3.3+mc26.1.2` 和 `gymcraft-1.3.3+mc26.1.2.jar`。Python 客户端只按 GymCraft 版本发布到 PyPI（例如 `gymcraft==1.3.3`），默认兼容同一 GymCraft 版本的所有 MC 适配版本，不需要随 MC 版本切换 Python 包。
+Release 和模组附件统一使用 `<GymCraft版本>+mc<MC版本>` 命名，例如 `v1.3.3+mc26.1.2` 和 `gymcraft-1.3.3+mc26.1.2.jar`。基础 SDK 与模组本体分开发布：Python 客户端由 `py-v<GymCraft版本>` tag 触发 PyPI 发布（例如 `py-v1.4.0` → `gymcraft==1.4.0`），TypeScript 客户端由 `ts-v<GymCraft版本>` tag 触发 npm 发布（例如 `ts-v1.4.0` → `gymcraft@1.4.0`）；两者只取 GymCraft 版本号，默认兼容同一 GymCraft 版本的所有 MC 适配版本，不依赖模组 GitHub Release 事件，也不需要随 MC 版本切换包版本。
 
 ## 使用方法
 

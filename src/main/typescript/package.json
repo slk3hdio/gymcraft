@@ -1,6 +1,6 @@
 {
   "name": "gymcraft",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "description": "GymCraft TypeScript/JavaScript client and LLM helper SDK",
   "repository": {
     "type": "git",
