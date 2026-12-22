@@ -54,13 +54,14 @@ pip install -U gymcraft
 gymcraft-demo parkour <entity_uuid> --episodes 200
 ```
 
-或者让兼容 Chat Completions 的语言模型控制智能体：
+或者安装 `gymcraft-llm`，让兼容 Chat Completions 的语言模型控制智能体：
 
 ```bash
-gymcraft-demo llm-chat <entity_uuid> --task "找到最近的箱子并查看里面的物品"
+pip install "gymcraft-llm"
+gymcraft-llm-demo llm-chat <entity_uuid> --task "找到最近的箱子并查看里面的物品"
 ```
 
-使用 `gymcraft-demo --help` 可以查看全部内置演示和参数。
+基础包 `gymcraft-demo --help` 查看跑酷演示；安装 `gymcraft-llm` 后用 `gymcraft-llm-demo --help` 查看 LLM 演示。
 
 ### 兼容版本
 
@@ -130,13 +131,14 @@ Run the Q-learning parkour demo:
 gymcraft-demo parkour <entity_uuid> --episodes 200
 ```
 
-Or connect any Chat Completions compatible model:
+Or install `gymcraft-llm` and connect any Chat Completions compatible model:
 
 ```bash
-gymcraft-demo llm-chat <entity_uuid> --task "Find the nearest chest and inspect its contents"
+pip install "gymcraft-llm"
+gymcraft-llm-demo llm-chat <entity_uuid> --task "Find the nearest chest and inspect its contents"
 ```
 
-Run `gymcraft-demo --help` to list all bundled demos and options.
+Run `gymcraft-demo --help` for the base parkour demo; install `gymcraft-llm` and run `gymcraft-llm-demo --help` for LLM demos.
 
 ### Compatibility
 

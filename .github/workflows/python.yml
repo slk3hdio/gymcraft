@@ -43,9 +43,9 @@ jobs:
 
       - name: Typecheck Python code
         working-directory: src/main/python
-        run: uv run mypy src debug tests
+        run: uv run mypy src tests
 
-      - name: Test Python LLM tools
+      - name: Test Python client
         working-directory: src/main/python
         run: uv run python -m unittest discover -s tests -v
 

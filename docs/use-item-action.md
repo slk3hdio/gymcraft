@@ -68,14 +68,15 @@ LLM DSL 支持：
 修改协议后运行 `./gradlew generatePythonStubs`；Python 生成器清单必须包含 `use_item.proto`。
 服务端场景集中于 `UseItemGameTests`，使用 `gymcraft:use_item_empty`（8×6×8 空结构）覆盖场景坐标，
 确保框架加载所有实体所在区块；原版 `minecraft:empty` 只有 1×1×1，不适合这些跨 tick 场景。
-Python 离线用例集中于 `tests/test_use_item.py`。
-执行 `./gradlew runGameTestServer`、`uv run python -m unittest discover -s tests` 和 `uv run mypy` 验证。
+Python 基础协议离线用例在主仓库 `tests/`；`use_item` DSL 解析离线用例 `test_use_item.py` 位于
+[gymcraft-llm](https://github.com/slk3hdio/gymcraft-llm) 仓库的 `python/tests/`。
+执行 `./gradlew runGameTestServer`，并在主仓库 `src/main/python` 运行 `uv run python -m unittest discover -s tests` 与 `uv run mypy src tests`，在 `gymcraft-llm/python` 运行 LLM 侧测试。
 
-端到端测试脚本 `debug/use_item_e2e.py` 通过 RCON 创建场景、真实 gRPC/DSL 执行动作，
+端到端测试脚本 `use_item_debug.py`（位于 `gymcraft-llm` 仓库 `python/debug/`）通过 RCON 创建场景、真实 gRPC/DSL 执行动作，
 并用菜单观测和 RCON 查询交叉验证结果。只能连接专用测试世界，脚本会改写
 `(0, 99, 0)` 到 `(15, 104, 15)` 的区域；服务器需启用 RCON 并设置 `pause-when-empty-seconds=-1`。
 
 ```powershell
-# 在 src/main/python 目录执行，密码从指定配置文件读取，不进入报告。
-uv run python debug/use_item_e2e.py --server-properties ../../../build/use-item-e2e-server/server.properties --report ../../../build/use-item-e2e-report.json
+# 在 gymcraft-llm 仓库的 python/ 目录执行，密码从指定配置文件读取，不进入报告。
+uv run python debug/use_item_debug.py --server-properties <服务器>/server.properties --report report.json
 ```

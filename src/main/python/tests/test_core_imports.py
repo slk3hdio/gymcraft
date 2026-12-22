@@ -28,7 +28,7 @@ assert Path(".gymcraft/environment.toml").is_file() and not Path(".gymcraft/llm.
 assert not Path("environment.toml").exists() and not Path("llm.toml").exists()
 action = gymcraft.make_action("gymcraft:noop", ProtoNoop())
 assert gymcraft.make_step_request("session", action).actions[0] == action
-for name in ("gymcraft.llm", "jinja2", "openai", "dotenv", "mcp"):
+for name in ("gymcraft.llm", "gymcraft_llm", "jinja2", "openai", "dotenv", "mcp"):
     assert name not in sys.modules, name
 """
         with tempfile.TemporaryDirectory() as directory:

@@ -159,9 +159,9 @@ common config 中的 `rpcEnabled` 和 `rpcPort` 控制服务启用状态与端�
 
 Python 包位于 `src/main/python/src/gymcraft`。核心包含同步和异步 gRPC 客户端、环境配置和协议类型。`reset()` 返回二元组，`step()` 返回 Gymnasium 五元组。
 
-`gymcraft.llm` 依赖核心客户端，核心模块不得导入 LLM 子包。默认路径相对于运行目录，`gymcraft.config` 读取 `.gymcraft/environment.toml`，`gymcraft.llm.config` 读取 `.gymcraft/llm.toml`（含 `task`）。共用的 TOML 校验位于 `_toml.py`。参见 [配置与迁移说明](../../src/main/python/README.md#从旧接口迁移)。
+主仓库的 Python 包只包含基础 SDK；LLM 子包 `gymcraft_llm` 位于独立仓库 [gymcraft-llm](https://github.com/slk3hdio/gymcraft-llm) 的 `python/` 目录（PyPI 包名 `gymcraft-llm`，依赖 PyPI `gymcraft`），核心模块不得导入 LLM 包。默认路径相对于运行目录，`gymcraft.config` 读取 `.gymcraft/environment.toml`，`gymcraft_llm.config` 读取 `.gymcraft/llm.toml`（含 `task`）。共用的 TOML 校验位于基础包 `_toml.py`。参见 [配置与迁移说明](../../src/main/python/README.md)。
 
-`uv sync` 默认安装所有开发依赖。用 `uv run --no-dev gymcraft-demo parkour --help` 检查基础安装。分发包分别用 `gymcraft[llm]` 和 `gymcraft[mcp]` 启用 LLM 演示与 MCP 服务，后者包含前者的全部依赖。
+`uv sync` 默认安装基础 SDK 的开发依赖。用 `uv run --no-dev gymcraft-demo parkour --help` 检查基础安装。LLM 演示与 MCP 服务由 `gymcraft-llm` 包的 `gymcraft-llm-demo` 与 `gymcraft-mcp`（`gymcraft-llm[mcp]`）提供。TypeScript 侧同样只有 `src/main/typescript` 的基础 SDK 在本仓库，LLM 包 `gymcraft-llm` 位于独立仓库 `packages/typescript/`。
 
 ```powershell
 cd src\main\python
@@ -176,12 +176,12 @@ uv run gymcraft-demo parkour <entity_uuid> --episodes 200
 - reset 固定传入 `disable_vanilla_ai=True`。
 - 参数可配置回合数、目标高度、方块数量、学习率、折扣率和探索率。
 
-`src/main/python/debug` 下的脚本用于逐项验证动作和观测，不作为稳定公共 API。
+`gymcraft-llm` 仓库 `python/debug` 下的脚本用于逐项验证动作和观测，不作为稳定公共 API。
 
-`gymcraft-demo iron-mining` 连接 `iron_mining` 环境，通过通用 Chat Completions API
+`gymcraft-llm-demo iron-mining`（`gymcraft-llm` Python 包）连接 `iron_mining` 环境，通过通用 Chat Completions API
 驱动完整工具链任务，并可使用 `--trace` 保存 JSONL 轨迹。
 
-`gymcraft-demo iron-golem-warden` 连接 `iron_golem_warden` 环境，按
+`gymcraft-llm-demo iron-golem-warden` 连接 `iron_golem_warden` 环境，按
 Reflexion（arXiv:2303.11366）范式运行多 trial：每 trial 失败后由同一 LLM 从轨迹摘要
 生成文字反思，反思累积进下一 trial 的任务提示，直到 Warden 被击杀或达到 `--max-trials`。
 
@@ -210,9 +210,9 @@ Reflexion（arXiv:2303.11366）范式运行多 trial：每 trial 失败后由同
 # protobuf 变更后重新生成 Python 桩
 .\gradlew generatePythonStubs
 
-# Python 类型检查
+# Python 类型检查（基础 SDK）
 cd src\main\python
-uv run mypy src debug tests
+uv run mypy src tests
 
 # Python wheel/sdist
 cd ..\..\..

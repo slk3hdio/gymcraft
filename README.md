@@ -203,7 +203,7 @@ env.close()
 
 ## 演示 Demo
 
-安装 `gymcraft` 后会同时安装 `gymcraft-demo` 命令。Minecraft 服务端、gRPC 服务及目标环境需要已经启动和创建。
+安装基础包 `gymcraft` 后会安装 `gymcraft-demo` 命令（提供跑酷演示）。Minecraft 服务端、gRPC 服务及目标环境需要已经启动和创建。
 
 ```powershell
 gymcraft-demo --help
@@ -212,25 +212,31 @@ gymcraft-demo --help
 | 命令 | 需要的环境 | 用途 |
 |---|---|---|
 | `gymcraft-demo parkour <entity_uuid>` | `gymcraft:parkour_mob` | 表格 Q-learning 跳跃搭高 |
-| `gymcraft-demo llm-chat <entity_uuid> --task "..."` | 任意兼容环境 | 通用 Chat Completions 闭环 |
-| `gymcraft-demo iron-mining <entity_uuid>` | `gymcraft:iron_mining` | 从空手完成采集、合成并取得粗铁 |
-| `gymcraft-demo iron-golem-warden <entity_uuid>` | `gymcraft:iron_golem_warden` | Reflexion 多轮规划与铁傀儡战斗任务 |
 
-基础安装可运行 `parkour`。另外三个演示需要 `pip install "gymcraft[llm]"`，使用 MCP 服务请安装 `gymcraft[mcp]`。通过 `gymcraft-demo <demo> --help` 查看完整参数。
+演示默认读取运行目录下的 [.gymcraft/environment.toml](src/main/python/environment.example.toml)，缺失时自动创建。环境文件保存连接、实体 UUID 和 reset 参数。
 
-演示默认读取运行目录下的 [.gymcraft/environment.toml](src/main/python/environment.example.toml)，LLM 演示还读取 [.gymcraft/llm.toml](src/main/python/llm.example.toml)。缺失的文件会自动创建。环境文件保存连接、实体 UUID 和 reset 参数，任务描述 `task` 与模型参数放在 LLM 文件中。旧项目可参阅 [Python 客户端迁移说明](src/main/python/README.md#从旧接口迁移)。
+LLM 功能（Python `gymcraft_llm` 与 TypeScript `gymcraft-llm`）统一放在独立仓库 [gymcraft-llm](https://github.com/slk3hdio/gymcraft-llm)。Python 侧安装 `pip install "gymcraft-llm"` 后提供另外三个 LLM 演示和 `gymcraft-mcp`（MCP 需 `pip install "gymcraft-llm[mcp]"`）：
 
-源码仓库的 `src/main/python/debug/` 目录还包含移动、攻击、方块和菜单等动作的专项调试脚本。
+| 命令 | 需要的环境 | 用途 |
+|---|---|---|
+| `gymcraft-llm-demo llm-chat <entity_uuid> --task "..."` | 任意兼容环境 | 通用 Chat Completions 闭环 |
+| `gymcraft-llm-demo iron-mining <entity_uuid>` | `gymcraft:iron_mining` | 从空手完成采集、合成并取得粗铁 |
+| `gymcraft-llm-demo iron-golem-warden <entity_uuid>` | `gymcraft:iron_golem_warden` | Reflexion 多轮规划与铁傀儡战斗任务 |
+
+LLM 演示还读取 `.gymcraft/llm.toml`（任务与模型参数），缺失时自动创建。从旧版 `gymcraft.llm` 迁移请见 [Python 客户端迁移说明](src/main/python/README.md)。
+
+端到端专项调试脚本位于 `gymcraft-llm` 仓库的 `python/debug/` 目录。
 
 ### LLM 演示示例
 
 ```powershell
-gymcraft-demo llm-chat <entity_uuid> --task "beat the game" --api-key <api-key> --base-url https://api.deepseek.com --model deepseek-v4-flash
+pip install "gymcraft-llm"
+gymcraft-llm-demo llm-chat <entity_uuid> --task "beat the game" --api-key <api-key> --base-url https://api.deepseek.com --model deepseek-v4-flash
 ```
 
 demo 不再在客户端按步数截断，episode 由环境返回的 `terminated`/`truncated` 决定；服务端步数上限由 `reset.options.max_steps` 控制。
 
-填写好两份文件后，可以直接运行 `gymcraft-demo llm-chat`。使用 `--environment-config <path>` 和 `--llm-config <path>` 分别指定文件，命令行显式参数优先。
+填写好两份文件后，可以直接运行 `gymcraft-llm-demo llm-chat`。使用 `--environment-config <path>` 和 `--llm-config <path>` 分别指定文件，命令行显式参数优先。
 
 ## 更多文档
 
