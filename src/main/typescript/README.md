@@ -1,6 +1,18 @@
 # GymCraft Node.js 客户端
 
-JavaScript 和 TypeScript 共用一个 ESM 入口，直接连接游戏内的 GymCraft gRPC 服务。该包仅供本地使用，运行时无需 Python 或 protoc。
+JavaScript 和 TypeScript 共用一个 ESM 入口，直接连接游戏内的 GymCraft gRPC 服务。该包以 npm 包名 `gymcraft` 发布，运行时无需 Python 或 protoc。
+
+## 安装
+
+```sh
+npm install gymcraft
+```
+
+版本号与主模组及 PyPI 包 `gymcraft` 保持一致；同一版本可能对应多个 Minecraft 适配发行版，npm 上只发布一次。
+
+```js
+import { GymCraftEnv } from "gymcraft";
+```
 
 ## 从源码构建
 

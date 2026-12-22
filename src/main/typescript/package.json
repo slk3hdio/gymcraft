@@ -1,10 +1,26 @@
 {
   "name": "gymcraft",
   "version": "1.3.3",
-  "private": true,
+  "description": "GymCraft TypeScript/JavaScript client and LLM helper SDK",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slk3hdio/gymcraft.git",
+    "directory": "src/main/typescript"
+  },
+  "homepage": "https://github.com/slk3hdio/gymcraft/tree/master/src/main/typescript#readme",
+  "bugs": {
+    "url": "https://github.com/slk3hdio/gymcraft/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "exports": {
     ".": {
